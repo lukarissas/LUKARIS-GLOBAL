@@ -1,0 +1,204 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { catalog, contact, legal, products, productSlug } from './content';
+import '@fontsource-variable/instrument-sans';
+import './styles.css';
+
+const documentLinks = Object.entries(legal);
+const base = import.meta.env.BASE_URL;
+const productLink = (product) => base + 'productos/' + productSlug(product) + '/';
+const legalLink = (key) => base + 'legal/' + key + '/';
+const path = window.location.pathname.slice(base.length).replace(/\/$/, '');
+const legalKey = path.startsWith('legal/') ? path.slice(6) : '';
+const whatsapp = /^\d{8,15}$/.test(contact.whatsapp)
+  ? 'https://wa.me/' + contact.whatsapp + '?text=' + encodeURIComponent('Hola, quisiera información sobre los planes de Lukaris.')
+  : '';
+
+function Brand() {
+  return <a href={base} className="brand" aria-label="LUKARIS ONE, inicio"><span className="mark"><img src={base + 'lk-logo.png'} alt="" width="42" height="42" /></span><span>LUKARIS ONE</span></a>;
+}
+
+function Header() {
+  return <header className="header"><div className="wrap header-row">
+    <Brand />
+    <nav aria-label="Principal">
+      <details className="product-menu">
+        <summary>Productos</summary>
+        <ul>{products.map((product) => <li key={product.name}><a href={productLink(product)}>{product.name}<small>{product.type}</small></a></li>)}</ul>
+      </details>
+      <a href={base + 'precios/'}>Precios</a>
+      <a href={base + '#informacion'}>Información</a>
+      <a href={base + 'legal/'}>Legal</a>
+      <a className="nav-contact" href={base + '#contacto'}>Contacto</a>
+    </nav>
+  </div></header>;
+}
+
+function Footer() {
+  return <footer className="wrap footer"><Brand /><nav aria-label="Documentos legales">
+    {documentLinks.map(([key, doc]) => <a href={legalLink(key)} key={key}>{doc.title}</a>)}
+  </nav></footer>;
+}
+
+function ProductPreview() {
+  return <div className="preview" aria-label="Vista ilustrativa de LK ONE">
+    <div className="preview-top"><span>LK ONE</span><span>Vista ilustrativa</span></div>
+    <div className="preview-body">
+      <div className="preview-nav"><span>● Resumen</span><span>Agenda</span><span>Clientes</span><span>Ventas</span></div>
+      <div className="preview-main"><strong>Resumen del negocio</strong>
+        <div className="preview-metrics"><div><small>Citas</small><b>24</b></div><div><small>Ventas</small><b>18</b></div><div><small>Clientes</small><b>42</b></div></div>
+        <div className="preview-chart"><small>Actividad semanal</small><div className="bars" aria-hidden="true">{[32, 48, 39, 70, 58, 88, 75].map((height) => <i key={height} style={{height: height + '%'}} />)}</div></div>
+      </div>
+    </div>
+  </div>;
+}
+
+const formatMoney = new Intl.NumberFormat('es', {maximumFractionDigits: 2});
+
+function Rail({ children, label, variant }) {
+  const track = useRef(null);
+  const [edges, setEdges] = useState({ start: true, end: true });
+  useEffect(() => {
+    const rail = track.current;
+    function measure() {
+      setEdges({
+        start: rail.scrollLeft < 2,
+        end: rail.scrollWidth - rail.clientWidth - rail.scrollLeft < 2,
+      });
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(rail);
+    rail.addEventListener('scroll', measure, { passive: true });
+    measure();
+    return () => {
+      observer.disconnect();
+      rail.removeEventListener('scroll', measure);
+    };
+  }, []);
+  function move(direction) {
+    const firstCard = track.current.firstElementChild;
+    if (!firstCard) return;
+    const step = firstCard.getBoundingClientRect().width + 14;
+    track.current.scrollBy({ left: direction * step });
+  }
+
+  return <div className="rail">
+    <div className="rail-tools" hidden={edges.start && edges.end}>
+      <button type="button" disabled={edges.start} onClick={() => move(-1)} aria-label={'Anterior · ' + label}>‹</button>
+      <button type="button" disabled={edges.end} onClick={() => move(1)} aria-label={'Siguiente · ' + label}>›</button>
+    </div>
+    <div ref={track} className={'rail-track ' + variant} role="region" aria-label={label} tabIndex={0}>
+      {children}
+    </div>
+  </div>;
+}
+
+function Pricing({ product }) {
+  const [annual, setAnnual] = useState(false);
+  const [selection, setSelection] = useState(() => products.find((item) => '#' + productSlug(item) === window.location.hash) ?? products[0]);
+  useEffect(() => {
+    function updateSelection() {
+      const item = products.find((entry) => '#' + productSlug(entry) === window.location.hash);
+      setSelection(item ?? products[0]);
+    }
+    window.addEventListener('hashchange', updateSelection);
+    return () => window.removeEventListener('hashchange', updateSelection);
+  }, []);
+  const item = product ?? selection;
+  return <section id="precios" className="wrap section">
+    <div className="section-head">
+      <div><p className="eyebrow">Facturación en USD</p><h2>Planes y precios</h2></div>
+      <div className="billing" role="group" aria-label="Periodo de facturación">
+        <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>Mensual</button>
+        <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>Anual · −10 %</button>
+      </div>
+    </div>
+    {!product && <div className="price-picker">
+      <label htmlFor="price-product">Producto</label>
+      <select id="price-product" value={productSlug(item)} onChange={(event) => {
+        window.location.hash = event.target.value;
+      }}>
+        {products.map((entry) => <option value={productSlug(entry)} key={entry.name}>{entry.name}</option>)}
+      </select>
+      <a href={productLink(item)}>Conocer {item.name}</a>
+    </div>}
+    <div aria-live="polite" className="price-group">
+      <Rail key={item.name} variant="plan-grid" label={'Planes de ' + item.name}>{catalog[productSlug(item)].map(([name, amount, description, quote]) => <article className="card plan" key={name}>
+        <h4>{name}</h4>
+        <p className="price">{annual && quote ? 'A cotizar' : (quote ? 'Desde ' : '') + 'US$ ' + formatMoney.format(annual ? amount * 12 * .9 : amount)}</p>
+        <p className="period">{annual ? (quote ? 'Cotización anual' : 'Por año · pago anual') : 'Por mes'}</p>
+        <p>{description}</p>
+        <a className="button secondary" href={product ? base + '#contacto' : productLink(item) + '#precios'}>{product ? 'Consultar plan' : 'Ver producto'}</a>
+      </article>)}</Rail>
+    </div>
+  </section>;
+}
+
+function ProductPage({ product }) {
+  useEffect(() => { document.title = product.name + ' | LUKARIS ONE'; }, [product]);
+  return <main id="contenido">
+    <section className="wrap product-intro">
+      <p className="eyebrow">{product.type}</p>
+      <h1>{product.name}</h1>
+      <p className="intro">{product.description}</p>
+      <a className="button primary" href="#precios">Ver planes de {product.name}</a>
+    </section>
+    <Pricing product={product} />
+    <section className="wrap section"><a href={base + 'precios/'}>Comparar precios del ecosistema</a></section>
+  </main>;
+}
+
+function Landing() {
+  return <main id="contenido">
+    <section className="hero wrap">
+      <div><p className="eyebrow">Tecnología y soluciones empresariales</p>
+        <h1>Tu negocio, <em>mejor conectado.</em></h1>
+        <p className="intro">Gestiona tu operación, recibe pedidos y fideliza a tus clientes con el ecosistema Lukaris.</p>
+        <div className="actions"><a className="button primary" href={base + 'precios/'}>Ver planes</a><a className="button secondary" href="#soluciones">Explorar soluciones</a></div>
+      </div>
+      <ProductPreview />
+    </section>
+    <section id="informacion" className="wrap section">
+      <span id="soluciones" />
+      <p className="eyebrow">El ecosistema Lukaris</p><h2>Soluciones para tu operación</h2>
+      <Rail variant="product-grid" label="Productos Lukaris">{products.map((product) => <article className="card product" key={product.name}>
+        <span className="product-icon" aria-hidden="true">{product.icon}</span>
+        <h3>{product.name}</h3><span className="product-type">{product.type}</span><p>{product.description}</p><a className="button secondary" href={productLink(product)}>Conocer {product.name}</a>
+      </article>)}</Rail>
+    </section>
+    <section id="contacto" className="wrap section">
+      <div className="contact">
+        <div><p className="eyebrow">Contacto comercial</p><h2>Hablemos de tu negocio</h2><p>Consulta sobre planes, demostraciones o soluciones para tu operación.</p></div>
+        {whatsapp ? <a className="button primary" href={whatsapp}>WhatsApp · +57 302 701 6566</a> : <p className="contact-status">WhatsApp comercial pendiente de publicación.</p>}
+      </div>
+    </section>
+  </main>;
+}
+
+function Legal() {
+  const doc = legalKey ? Object.hasOwn(legal, legalKey) && legal[legalKey] : null;
+  const title = doc ? doc.title : legalKey ? 'Documento no encontrado' : 'Centro legal';
+  useEffect(() => { document.title = title + ' | LUKARIS ONE'; }, [title]);
+  return <main id="contenido" className="wrap legal">
+    <nav className="legal-nav" aria-label="Centro legal">
+      <a aria-current={!legalKey ? 'page' : undefined} href={base + 'legal/'}>Centro legal</a>
+      {documentLinks.map(([key, item]) => <a href={legalLink(key)} aria-current={key === legalKey ? 'page' : undefined} key={key}>{item.title}</a>)}
+    </nav>
+    <article><h1>{title}</h1>
+      {doc ? <>
+        <p className="draft">Borrador para revisión</p>
+        {doc.sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
+        {legalKey === 'privacidad' && contact.legalName && <p>Responsable del tratamiento · {contact.legalName}</p>}
+        {contact.privacyEmail && <p>Contacto legal · <a href={'mailto:' + contact.privacyEmail}>{contact.privacyEmail}</a></p>}
+      </> : <p>Consulta los borradores de privacidad, términos de uso y política de cookies en el menú del centro legal.</p>}
+    </article>
+  </main>;
+}
+
+const activeProduct = products.find((product) => path === 'productos/' + productSlug(product));
+
+createRoot(document.getElementById('root')).render(<>
+  <a className="skip" href="#contenido">Saltar al contenido</a><Header />
+  {path === 'legal' || path.startsWith('legal/') ? <Legal /> : activeProduct ? <ProductPage product={activeProduct} /> : path === 'precios' ? <main id="contenido"><Pricing /></main> : <Landing />}
+  <Footer />
+</>);
