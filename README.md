@@ -18,3 +18,11 @@ Importa este repositorio desde **Workers & Pages** con la rama de producción `m
 Las páginas de producto, precios y documentos legales se generan como rutas estáticas. La landing funciona sin variables de entorno ni base de datos. Los precios, el contacto y los textos legales se editan en `src/content.js`. Los documentos legales están marcados como borradores.
 
 Para usar el dominio definitivo, agrégalo al proyecto en **Custom domains**. Mantén la aplicación LK ONE en su propio proyecto de Cloudflare.
+
+## Solicitudes de demo y Supabase
+
+1. Crea un proyecto de Supabase dedicado y aplica la migración en `supabase/migrations/`.
+2. En el proyecto de Cloudflare Pages configura `SUPABASE_URL` y el secreto de servidor `SUPABASE_SECRET_KEY`. Usa una clave de tipo `sb_secret_`. Nunca la publiques con prefijo `VITE_` ni la subas a GitHub.
+3. Antes de activar la captación, completa el responsable y el canal de privacidad en `src/content.js` y revisa el aviso legal.
+4. Configura `VITE_ENABLE_DEMO_FORM=true` y despliega. Cloudflare ejecuta `functions/api/demo.js`; la compilación estática por sí sola no procesa solicitudes.
+5. Envía una solicitud de prueba y verifica su registro en `public.landing_leads` desde el panel de Supabase. Los roles del navegador no tienen acceso a la tabla. Las consultas comerciales se revisan en Supabase.

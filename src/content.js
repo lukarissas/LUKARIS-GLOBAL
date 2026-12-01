@@ -50,6 +50,7 @@ export const legal = {
     sections: [
       ['Alcance', 'Esta página describe el tratamiento asociado a la landing comercial. Las aplicaciones de Lukaris podrán contar con sus propios avisos y condiciones.'],
       ['Contacto comercial', 'Si contactas a Lukaris por WhatsApp, podrás compartir tu número y los datos que incluyas en el mensaje. La finalidad prevista es responder tu consulta y darle seguimiento. WhatsApp opera con sus propias políticas.'],
+      ['Solicitudes de demo', 'Si envías el formulario, Lukaris recibe tu nombre, empresa, correo, producto de interés y autorización de contacto para responder y dar seguimiento a tu solicitud.'],
       ['Solicitudes sobre tus datos', 'La versión definitiva identificará al responsable y el canal para consultar, actualizar, rectificar o solicitar la supresión de tus datos, o revocar una autorización cuando corresponda.'],
     ],
   },

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { catalog, contact, legal, products, productSlug } from './content';
 import '@fontsource-variable/instrument-sans';
 import './styles.css';
+import DemoForm from './DemoForm';
 
 const documentLinks = Object.entries(legal);
 const base = import.meta.env.BASE_URL;
@@ -171,6 +172,7 @@ function Landing() {
         <div><p className="eyebrow">Contacto comercial</p><h2>Hablemos de tu negocio</h2><p>Consulta sobre planes, demostraciones o soluciones para tu operación.</p></div>
         {whatsapp ? <a className="button primary" href={whatsapp}>WhatsApp · +57 302 701 6566</a> : <p className="contact-status">WhatsApp comercial pendiente de publicación.</p>}
       </div>
+      {import.meta.env.VITE_ENABLE_DEMO_FORM === 'true' && <DemoForm privacyUrl={legalLink('privacidad')} />}
     </section>
   </main>;
 }
