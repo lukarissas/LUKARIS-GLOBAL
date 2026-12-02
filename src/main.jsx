@@ -4,6 +4,7 @@ import { catalog, contact, legal, products, productSlug, useCases } from './cont
 import '@fontsource-variable/instrument-sans';
 import './styles.css';
 import DemoForm from './DemoForm';
+import { CustomOffer, CustomProject, SolutionFinder } from './Solutions';
 
 const documentLinks = Object.entries(legal);
 const base = import.meta.env.BASE_URL;
@@ -16,6 +17,18 @@ const whatsappLink = (message) => /^\d{8,15}$/.test(contact.whatsapp)
   ? 'https://wa.me/' + contact.whatsapp + '?text=' + encodeURIComponent(message)
   : '';
 const demoLink = whatsappLink('Hola, me gustaría solicitar una demostración de Lukaris.') || base + '#contacto';
+
+const responsible = {
+  'Razón social': import.meta.env.VITE_LEGAL_NAME?.trim(),
+  NIT: import.meta.env.VITE_LEGAL_TAX_ID?.trim(),
+  Domicilio: import.meta.env.VITE_LEGAL_CITY?.trim(),
+  Dirección: import.meta.env.VITE_LEGAL_ADDRESS?.trim(),
+  'Correo para consultas y reclamos': import.meta.env.VITE_PRIVACY_EMAIL?.trim(),
+  'Teléfono del responsable': import.meta.env.VITE_LEGAL_PHONE?.trim(),
+  'Área responsable': import.meta.env.VITE_PRIVACY_TEAM?.trim(),
+  'Vigencia de la política': import.meta.env.VITE_PRIVACY_EFFECTIVE_DATE?.trim(),
+};
+const legalReady = Object.values(responsible).every(Boolean);
 
 function Brand() {
   return <a href={base} className="brand" aria-label="LUKARIS ONE, inicio"><span className="mark"><img src={base + 'lk-logo.png'} alt="" width="42" height="42" /></span><span>LUKARIS ONE</span></a>;
@@ -42,6 +55,7 @@ function Header() {
         <ul>{products.map((product) => <li key={product.name}><a href={productLink(product)}>{product.name}<small>{product.type}</small></a></li>)}</ul>
       </details>
       <a href={base + 'precios/'}>Precios</a>
+      <a href={base + 'proyectos-personalizados/'}>A medida</a>
       <a href={base + '#contacto'} onClick={() => setMenuOpen(false)}>Contacto</a>
     </nav>
     <a className="button secondary app-access" href={appLink}>Entrar a LK ONE</a>
@@ -151,6 +165,7 @@ function Pricing({ product }) {
         ) || base + '#contacto'}>Consultar {name}</a>
       </article>)}</Rail>
     </div>
+    {!product && <CustomOffer base={base} />}
   </section>;
 }
 
@@ -200,12 +215,14 @@ function Landing() {
         })}
       </div>
     </section>
+    <SolutionFinder base={base} />
+    <section className="wrap section"><CustomOffer base={base} /></section>
     <section id="contacto" className="wrap section">
       <div className="contact">
         <div><p className="eyebrow">Contacto comercial</p><h2>Hablemos de tu negocio</h2><p>Consulta sobre planes, demostraciones o soluciones para tu operación.</p></div>
         {demoLink.startsWith('https://wa.me/') ? <a className="button primary" href={demoLink}>Solicitar demo por WhatsApp</a> : <p className="contact-status">WhatsApp comercial pendiente de publicación.</p>}
       </div>
-      {import.meta.env.VITE_ENABLE_DEMO_FORM === 'true' && <DemoForm privacyUrl={legalLink('privacidad')} />}
+      {legalReady && import.meta.env.VITE_ENABLE_DEMO_FORM === 'true' && <DemoForm privacyUrl={legalLink('privacidad')} />}
     </section>
   </main>;
 }
@@ -221,19 +238,25 @@ function Legal() {
     </nav>
     <article><h1>{title}</h1>
       {doc ? <>
-        <p className="draft">Borrador para revisión</p>
+        {!legalReady && <p className="draft">Documento en revisión. Identificación del responsable pendiente de confirmación.</p>}
         {doc.sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
-        {legalKey === 'privacidad' && contact.legalName && <p>Responsable del tratamiento · {contact.legalName}</p>}
-        {contact.privacyEmail && <p>Contacto legal · <a href={'mailto:' + contact.privacyEmail}>{contact.privacyEmail}</a></p>}
-      </> : <p>Consulta los borradores de privacidad, términos de uso y política de cookies en el menú del centro legal.</p>}
+        {legalReady && legalKey === 'privacidad' && <section>
+          <h2>Responsable y canales de atención</h2>
+          <dl>{Object.entries(responsible).map(([label, value]) => <React.Fragment key={label}>
+            <dt>{label}</dt><dd>{label.startsWith('Correo') ? <a href={'mailto:' + value}>{value}</a> : value}</dd>
+          </React.Fragment>)}</dl>
+        </section>}
+      </> : <p>Consulta la política de privacidad, los términos de uso y la información de cookies.</p>}
     </article>
   </main>;
 }
+
+if (path === 'proyectos-personalizados') document.title = 'Sistemas personalizados | LUKARIS ONE';
 
 const activeProduct = products.find((product) => path === 'productos/' + productSlug(product));
 
 createRoot(document.getElementById('root')).render(<>
   <a className="skip" href="#contenido">Saltar al contenido</a><Header />
-  {path === 'legal' || path.startsWith('legal/') ? <Legal /> : activeProduct ? <ProductPage product={activeProduct} /> : path === 'precios' ? <main id="contenido"><Pricing /></main> : <Landing />}
+  {path === 'legal' || path.startsWith('legal/') ? <Legal /> : path === 'proyectos-personalizados' ? <CustomProject base={base} whatsappLink={whatsappLink} /> : activeProduct ? <ProductPage product={activeProduct} /> : path === 'precios' ? <main id="contenido"><Pricing /></main> : <Landing />}
   <Footer />
 </>);
