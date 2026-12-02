@@ -26,3 +26,12 @@ Para usar el dominio definitivo, agrégalo al proyecto en **Custom domains**. Ma
 3. Antes de activar la captación, completa el responsable y el canal de privacidad en `src/content.js` y revisa el aviso legal.
 4. Configura `VITE_ENABLE_DEMO_FORM=true` y despliega. Cloudflare ejecuta `functions/api/demo.js`; la compilación estática por sí sola no procesa solicitudes.
 5. Envía una solicitud de prueba y verifica su registro en `public.landing_leads` desde el panel de Supabase. Los roles del navegador no tienen acceso a la tabla. Las consultas comerciales se revisan en Supabase.
+
+## Identificación pública del responsable
+
+Para mostrar la identificación completa y habilitar el formulario, configura los datos de la entidad que responde por la landing. Estas variables son públicas. El endpoint y los secretos de servidor se configuran según la sección de solicitudes de demo.
+
+- `VITE_LEGAL_NAME`, `VITE_LEGAL_TAX_ID`, `VITE_LEGAL_CITY`, `VITE_LEGAL_ADDRESS` y `VITE_LEGAL_PHONE`.
+- `VITE_PRIVACY_EMAIL`, `VITE_PRIVACY_TEAM` y `VITE_PRIVACY_EFFECTIVE_DATE`.
+
+Revisa los textos legales, la vigencia y la conservación de datos con la entidad antes de habilitar la captura. La vista de sistemas personalizados prepara un mensaje para que el visitante decida enviarlo por WhatsApp.

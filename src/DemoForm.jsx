@@ -41,7 +41,7 @@ export default function DemoForm({ privacyUrl }) {
         {products.map((product) => <option key={product.name} value={productSlug(product)}>{product.name}</option>)}
       </select></label>
       <div hidden><label>Sitio web<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-      <label className="demo-consent"><input type="checkbox" name="authorized" required /><span>Autorizo que Lukaris me contacte para responder esta solicitud. <a href={privacyUrl}>Privacidad</a></span></label>
+      <label className="demo-consent"><input type="checkbox" name="authorized" required /><span>Autorizo el tratamiento de mi nombre, empresa, correo y producto de interés para responder y hacer seguimiento a esta solicitud. <a href={privacyUrl}>Privacidad</a></span></label>
       <button className="button primary" type="submit">{state.pending ? 'Enviando…' : 'Enviar solicitud'}</button>
     </fieldset>
     <p role={state.error ? 'alert' : 'status'}>{state.text}</p>

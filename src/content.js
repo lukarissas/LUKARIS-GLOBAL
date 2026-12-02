@@ -1,7 +1,5 @@
 export const contact = {
   whatsapp: '573027016566', // Número oficial con código de país, solo dígitos.
-  privacyEmail: '',
-  legalName: '',
 };
 
 export const products = [
@@ -55,27 +53,31 @@ export const legal = {
   privacidad: {
     title: 'Privacidad y tratamiento de datos',
     sections: [
-      ['Alcance', 'Esta página describe el tratamiento asociado a la landing comercial. Las aplicaciones de Lukaris podrán contar con sus propios avisos y condiciones.'],
-      ['Contacto comercial', 'Si contactas a Lukaris por WhatsApp, podrás compartir tu número y los datos que incluyas en el mensaje. La finalidad prevista es responder tu consulta y darle seguimiento. WhatsApp opera con sus propias políticas.'],
-      ['Solicitudes de demo', 'Si envías el formulario, Lukaris recibe tu nombre, empresa, correo, producto de interés y autorización de contacto para responder y dar seguimiento a tu solicitud.'],
-      ['Solicitudes sobre tus datos', 'La versión definitiva identificará al responsable y el canal para consultar, actualizar, rectificar o solicitar la supresión de tus datos, o revocar una autorización cuando corresponda.'],
+      ['A quién aplica', 'Esta política cubre las visitas a la landing y las solicitudes comerciales. Las aplicaciones de Lukaris pueden tener avisos específicos para el tratamiento asociado a su uso.'],
+      ['Qué datos se usan y para qué', 'Si envías el formulario de demostración, se usan tu nombre, empresa, correo y producto de interés para responder y dar seguimiento a tu solicitud. Si nos escribes por WhatsApp, el canal comparte tu número y el contenido que decidas enviar. Evita compartir credenciales, datos sensibles o información de terceros.'],
+      ['Autorización', 'Cuando el formulario está disponible, se solicita autorización expresa antes de enviarlo. La autorización cubre la respuesta y el seguimiento de esa solicitud comercial.'],
+      ['Servicios que intervienen', 'Cloudflare sirve el sitio. Cuando se habilita el formulario, Supabase almacena sus solicitudes. WhatsApp se abre como servicio externo y aplica sus propias condiciones y política de privacidad.'],
+      ['Conservación y acceso', 'La información de contacto se conserva durante el tiempo necesario para gestionar la solicitud y atender obligaciones aplicables. Las solicitudes del formulario se gestionan con acceso restringido.'],
+      ['Tus derechos', 'Puedes conocer, actualizar y rectificar tus datos, consultar su uso, solicitar prueba de la autorización y, cuando proceda, revocarla o pedir la supresión. También puedes presentar una queja ante la Superintendencia de Industria y Comercio tras agotar el trámite correspondiente ante el responsable.'],
+      ['Consultas y reclamos', 'Al contactar al responsable, indica si quieres consultar, corregir o suprimir tus datos y proporciona información suficiente para localizar tu solicitud. El responsable podrá verificar tu identidad para atenderla. Se aplican los términos y procedimientos de la Ley 1581 de 2012.'],
     ],
   },
   terminos: {
     title: 'Términos de uso',
     sections: [
-      ['Información comercial', 'La landing presenta los productos y planes de Lukaris. La disponibilidad, el alcance de cada servicio, los impuestos aplicables y las condiciones de contratación se comunicarán antes de contratar.'],
-      ['Suscripciones', 'La compra de una suscripción se regirá por las condiciones del plan u oferta aceptada. Esta landing permite consultar información comercial y precios.'],
-      ['Alcance', 'Estos términos se refieren a la landing comercial. El uso de las aplicaciones y la contratación de servicios tendrán sus propias condiciones.'],
+      ['Objeto del sitio', 'La landing presenta los productos, planes y servicios de Lukaris y permite solicitar información, demostraciones y propuestas de desarrollo.'],
+      ['Planes y contratación', 'Los importes publicados se expresan en USD. Antes de contratar, la propuesta o el proceso de compra debe indicar el alcance, precio total, impuestos aplicables, facturación, renovación, cancelación y soporte. Consultar un plan por WhatsApp no realiza un cobro.'],
+      ['Proyectos a medida', 'Las entregas, integraciones, licencias, titularidad de materiales, soporte y criterios de aceptación se definen en la propuesta comercial y el contrato aplicable.'],
+      ['Uso del sitio', 'Usa los formularios y canales de contacto para solicitudes legítimas. Los nombres, marcas y materiales de terceros corresponden a sus titulares.'],
+      ['Enlaces externos', 'La app y los servicios externos pueden aplicar términos y políticas propios. Revisa sus condiciones antes de crear una cuenta o compartir información.'],
     ],
   },
   cookies: {
-    title: 'Política de cookies',
+    title: 'Cookies y tecnologías del navegador',
     sections: [
-      ['Qué son las cookies', 'Las cookies son pequeños datos que un sitio puede guardar en el navegador. El almacenamiento local es un mecanismo distinto que también permite recordar preferencias del visitante.'],
-      ['Uso en esta versión', 'El código de esta landing no instala cookies ni activa herramientas de analítica o publicidad. El selector de facturación mantiene tu elección mientras la página está abierta.'],
-      ['Sitios externos', 'Al abrir un enlace externo, el otro sitio puede usar cookies u otras tecnologías según su propia política.'],
-      ['Cómo administrarlas', 'Puedes revisar, eliminar o bloquear cookies desde los ajustes de privacidad de tu navegador. El inventario definitivo se verificará cuando se conecte el dominio final y sus servicios.'],
+      ['Preferencias de la landing', 'El catálogo, la selección de facturación y el configurador conservan sus opciones en memoria mientras la página está abierta. El código de esta landing no activa analítica publicitaria ni guarda tus elecciones en cookies.'],
+      ['Plataforma y enlaces', 'El proveedor de infraestructura puede emplear tecnologías necesarias para seguridad o entrega del sitio según la configuración del dominio. Al abrir WhatsApp o LK ONE se aplican las políticas de ese servicio.'],
+      ['Control del navegador', 'Puedes revisar y gestionar cookies y otros datos en la configuración de privacidad de tu navegador.'],
     ],
   },
 };
