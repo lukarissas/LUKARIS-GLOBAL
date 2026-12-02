@@ -179,3 +179,16 @@ section[id] { scroll-margin-top: 108px; }
 .service-detail { max-width: 55ch; margin-bottom: 20px; }
 .custom-offer .service-image { width: min(100%, 340px); }
 @media (max-width: 730px) { .service-intro { grid-template-columns: minmax(0, 1fr); } }
+
+.demo-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; padding-block: clamp(40px, 8vw, 100px); }
+.demo-page h1 { margin-block: .15em .35em; }
+.demo-page > div > a, .demo-form > a { color: var(--accent); text-decoration: underline; }
+.demo-options { display: grid; gap: 12px; }
+.demo-options h2, .demo-options p { margin: 0; }
+.demo-options select { width: 100%; min-height: 44px; padding: 8px 10px; background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.demo-options .button { justify-self: start; }
+.demo-page .demo-form { grid-column: 2; margin-top: 0; }
+@media (max-width: 730px) {
+  .demo-page { grid-template-columns: minmax(0, 1fr); }
+  .demo-page .demo-form { grid-column: 1; }
+}

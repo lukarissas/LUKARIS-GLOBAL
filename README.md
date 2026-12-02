@@ -19,6 +19,10 @@ Las páginas de producto, precios y documentos legales se generan como rutas est
 
 Para usar el dominio definitivo, agrégalo al proyecto en **Custom domains**. Mantén la aplicación LK ONE en su propio proyecto de Cloudflare.
 
+## Recorrido de demos
+
+La ruta `/demo/` recibe el producto desde Inicio, las páginas de producto y Precios. Si el visitante llega desde un plan, el mensaje de WhatsApp conserva el plan y el periodo de facturación. Cambiar de producto borra el plan anterior. El formulario, si está habilitado, registra el producto de interés en la estructura existente; para una consulta de un plan concreto, el mensaje de WhatsApp incluye el detalle. El enlace no envía mensajes automáticamente.
+
 ## Solicitudes de demo y Supabase
 
 1. Crea un proyecto de Supabase dedicado y aplica la migración en `supabase/migrations/`.
