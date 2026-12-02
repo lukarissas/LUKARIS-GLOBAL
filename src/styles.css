@@ -94,3 +94,28 @@ section[id] { scroll-margin-top: 108px; }
 .demo-form button { justify-self: start; }
 .demo-form [role=alert] { color: var(--ink); }
 @media (max-width: 560px) { .demo-form fieldset { grid-template-columns: minmax(0, 1fr); } }
+
+.mobile-nav-toggle {
+  display: none;
+  background: transparent;
+  color: var(--ink);
+}
+
+.header .app-access {
+  justify-content: center;
+  white-space: nowrap;
+}
+
+@media (max-width: 730px) {
+  .header-row { gap: 8px; }
+  .header .brand { font-size: .8rem; }
+  .header .app-access { padding-inline: 10px; font-size: .8rem; }
+  .mobile-nav-toggle { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 10px; }
+  .header nav { display: none; order: 1; }
+  .header nav.is-open { display: flex; justify-content: flex-start; gap: 0 20px; }
+}
+
+@media (max-width: 380px) {
+  .header-row { width: calc(100% - 24px); }
+  .header .brand { gap: 5px; letter-spacing: 0; }
+}
