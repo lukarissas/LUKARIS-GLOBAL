@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { catalog, contact, legal, products, productSlug } from './content';
+import { catalog, contact, legal, products, productSlug, useCases } from './content';
 import '@fontsource-variable/instrument-sans';
 import './styles.css';
 import DemoForm from './DemoForm';
@@ -11,27 +11,40 @@ const productLink = (product) => base + 'productos/' + productSlug(product) + '/
 const legalLink = (key) => base + 'legal/' + key + '/';
 const path = window.location.pathname.slice(base.length).replace(/\/$/, '');
 const legalKey = path.startsWith('legal/') ? path.slice(6) : '';
-const whatsapp = /^\d{8,15}$/.test(contact.whatsapp)
-  ? 'https://wa.me/' + contact.whatsapp + '?text=' + encodeURIComponent('Hola, quisiera información sobre los planes de Lukaris.')
+const appLink = 'https://app.lukaris.one/';
+const whatsappLink = (message) => /^\d{8,15}$/.test(contact.whatsapp)
+  ? 'https://wa.me/' + contact.whatsapp + '?text=' + encodeURIComponent(message)
   : '';
+const demoLink = whatsappLink('Hola, me gustaría solicitar una demostración de Lukaris.') || base + '#contacto';
 
 function Brand() {
   return <a href={base} className="brand" aria-label="LUKARIS ONE, inicio"><span className="mark"><img src={base + 'lk-logo.png'} alt="" width="42" height="42" /></span><span>LUKARIS ONE</span></a>;
 }
 
 function Header() {
-  return <header className="header"><div className="wrap header-row">
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButton = useRef(null);
+
+  function closeOnEscape(event) {
+    if (event.key === 'Escape' && menuOpen) {
+      setMenuOpen(false);
+      menuButton.current?.focus();
+    }
+  }
+
+  return <header className="header" onKeyDown={closeOnEscape}><div className="wrap header-row">
     <Brand />
-    <nav aria-label="Principal">
+    <button className="mobile-nav-toggle button secondary" type="button" ref={menuButton}
+      aria-controls="primary-navigation" aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)}>Menú</button>
+    <nav id="primary-navigation" aria-label="Principal" className={menuOpen ? 'is-open' : ''}>
       <details className="product-menu">
         <summary>Productos</summary>
         <ul>{products.map((product) => <li key={product.name}><a href={productLink(product)}>{product.name}<small>{product.type}</small></a></li>)}</ul>
       </details>
       <a href={base + 'precios/'}>Precios</a>
-      <a href={base + '#informacion'}>Información</a>
-      <a href={base + 'legal/'}>Legal</a>
-      <a className="nav-contact" href={base + '#contacto'}>Contacto</a>
+      <a href={base + '#contacto'} onClick={() => setMenuOpen(false)}>Contacto</a>
     </nav>
+    <a className="button secondary app-access" href={appLink}>Entrar a LK ONE</a>
   </div></header>;
 }
 
@@ -108,7 +121,7 @@ function Pricing({ product }) {
   const item = product ?? selection;
   return <section id="precios" className="wrap section">
     <div className="section-head">
-      <div><p className="eyebrow">Facturación en USD</p><h2>Planes y precios</h2></div>
+      <div><p className="eyebrow">Facturación en USD</p><h2>Planes y precios</h2><p className="pricing-note">Compara qué incluye cada plan y consulta el alcance para tu negocio.</p></div>
       <div className="billing" role="group" aria-label="Periodo de facturación">
         <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>Mensual</button>
         <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>Anual · −10 %</button>
@@ -124,12 +137,18 @@ function Pricing({ product }) {
       <a href={productLink(item)}>Conocer {item.name}</a>
     </div>}
     <div aria-live="polite" className="price-group">
-      <Rail key={item.name} variant="plan-grid" label={'Planes de ' + item.name}>{catalog[productSlug(item)].map(([name, amount, description, quote]) => <article className="card plan" key={name}>
-        <h4>{name}</h4>
+      <Rail key={item.name} variant="plan-grid" label={'Planes de ' + item.name}>{catalog[productSlug(item)].map(({ name, amount, audience, features, quote }) => <article className="card plan" key={name}>
+        <h3>{name}</h3>
         <p className="price">{annual && quote ? 'A cotizar' : (quote ? 'Desde ' : '') + 'US$ ' + formatMoney.format(annual ? amount * 12 * .9 : amount)}</p>
         <p className="period">{annual ? (quote ? 'Cotización anual' : 'Por año · pago anual') : 'Por mes'}</p>
-        <p>{description}</p>
-        <a className="button secondary" href={product ? base + '#contacto' : productLink(item) + '#precios'}>{product ? 'Consultar plan' : 'Ver producto'}</a>
+        {annual && !quote && <p className="plan-equivalent">Equivale a US$ {formatMoney.format(amount * .9)} al mes</p>}
+        <p className="plan-audience">{audience}</p>
+        <ul className="plan-features" aria-label={'Incluye ' + name}>
+          {features.map((feature) => <li key={feature}>{feature}</li>)}
+        </ul>
+        <a className="button secondary" href={whatsappLink(
+          'Hola, quisiera información sobre ' + item.name + ', plan ' + name + ', con facturación ' + (annual ? 'anual' : 'mensual') + '.'
+        ) || base + '#contacto'}>Consultar {name}</a>
       </article>)}</Rail>
     </div>
   </section>;
@@ -155,7 +174,7 @@ function Landing() {
       <div><p className="eyebrow">Tecnología y soluciones empresariales</p>
         <h1>Tu negocio, <em>mejor conectado.</em></h1>
         <p className="intro">Gestiona tu operación, recibe pedidos y fideliza a tus clientes con el ecosistema Lukaris.</p>
-        <div className="actions"><a className="button primary" href={base + 'precios/'}>Ver planes</a><a className="button secondary" href="#soluciones">Explorar soluciones</a></div>
+        <div className="actions"><a className="button primary" href={base + 'precios/'}>Ver planes</a><a className="button secondary" href={demoLink}>Solicitar una demo</a></div>
       </div>
       <ProductPreview />
     </section>
@@ -167,10 +186,24 @@ function Landing() {
         <h3>{product.name}</h3><span className="product-type">{product.type}</span><p>{product.description}</p><a className="button secondary" href={productLink(product)}>Conocer {product.name}</a>
       </article>)}</Rail>
     </section>
+    <section className="wrap section" aria-labelledby="use-cases-heading">
+      <h2 id="use-cases-heading">¿Qué quieres mejorar primero?</h2>
+      <div className="use-cases">
+        {useCases.map((entry) => {
+          const product = products.find((item) => productSlug(item) === entry.product);
+          return <article className="card use-case" key={entry.product}>
+            <p className="eyebrow">{entry.label}</p>
+            <h3>{entry.title}</h3>
+            <p>{entry.description}</p>
+            <a href={productLink(product)}>Explorar {product.name} <span aria-hidden="true">→</span></a>
+          </article>;
+        })}
+      </div>
+    </section>
     <section id="contacto" className="wrap section">
       <div className="contact">
         <div><p className="eyebrow">Contacto comercial</p><h2>Hablemos de tu negocio</h2><p>Consulta sobre planes, demostraciones o soluciones para tu operación.</p></div>
-        {whatsapp ? <a className="button primary" href={whatsapp}>WhatsApp · +57 302 701 6566</a> : <p className="contact-status">WhatsApp comercial pendiente de publicación.</p>}
+        {demoLink.startsWith('https://wa.me/') ? <a className="button primary" href={demoLink}>Solicitar demo por WhatsApp</a> : <p className="contact-status">WhatsApp comercial pendiente de publicación.</p>}
       </div>
       {import.meta.env.VITE_ENABLE_DEMO_FORM === 'true' && <DemoForm privacyUrl={legalLink('privacidad')} />}
     </section>
