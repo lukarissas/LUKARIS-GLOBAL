@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import ServiceImage from './ServiceImage';
+
 
 const objectives = [
   ['Organizar citas y clientes', 'lk-one', 'Centraliza agenda, clientes, servicios y equipo con LK ONE.'],
@@ -32,6 +34,7 @@ export function SolutionFinder({ base }) {
 
 export function CustomOffer({ base }) {
   return <article className="card custom-offer">
+    <ServiceImage service="personalizados" />
     <div><p className="eyebrow">Desarrollo a medida</p><h3>Sistemas personalizados</h3>
       <p>Integra ventas, catálogo, inventario y reportes en una herramienta adaptada a tu marca y a la forma en que trabaja tu equipo.</p></div>
     <a className="button secondary" href={base + 'proyectos-personalizados/'}>Explorar proyectos personalizados</a>
@@ -46,11 +49,12 @@ export function CustomProject({ base, whatsappLink }) {
   const message = 'Hola, quiero conversar sobre un sistema personalizado para mi negocio.' +
     (selected.length ? ' Me interesan estos módulos: ' + selected.join(', ') + '.' : '');
   return <main id="contenido">
-    <section className="wrap product-intro">
-      <p className="eyebrow">Desarrollo a medida</p>
+    <section className="wrap product-intro service-intro">
+      <div><p className="eyebrow">Desarrollo a medida</p>
       <h1>Sistemas personalizados</h1>
       <p className="intro">Si tu operación necesita un flujo propio, diseñamos contigo las pantallas, permisos y módulos que necesita tu equipo.</p>
-      <a className="button primary" href="#alcance">Definir mi proyecto</a>
+      <a className="button primary" href="#alcance">Definir mi proyecto</a></div>
+      <ServiceImage service="personalizados" />
     </section>
     <section className="wrap section">
       <h2>Un sistema para una barra de granizados</h2>

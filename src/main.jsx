@@ -4,6 +4,7 @@ import { catalog, contact, legal, products, productSlug, useCases } from './cont
 import '@fontsource-variable/instrument-sans';
 import './styles.css';
 import DemoForm from './DemoForm';
+import ServiceImage from './ServiceImage';
 import { CustomOffer, CustomProject, SolutionFinder } from './Solutions';
 
 const documentLinks = Object.entries(legal);
@@ -172,11 +173,15 @@ function Pricing({ product }) {
 function ProductPage({ product }) {
   useEffect(() => { document.title = product.name + ' | LUKARIS ONE'; }, [product]);
   return <main id="contenido">
-    <section className="wrap product-intro">
-      <p className="eyebrow">{product.type}</p>
-      <h1>{product.name}</h1>
-      <p className="intro">{product.description}</p>
-      <a className="button primary" href="#precios">Ver planes de {product.name}</a>
+    <section className="wrap product-intro service-intro">
+      <div>
+        <p className="eyebrow">{product.type}</p>
+        <h1>{product.name}</h1>
+        <p className="intro">{product.description}</p>
+        <p className="service-detail">{product.detail}</p>
+        <a className="button primary" href="#precios">Ver planes de {product.name}</a>
+      </div>
+      <ServiceImage service={productSlug(product)} />
     </section>
     <Pricing product={product} />
     <section className="wrap section"><a href={base + 'precios/'}>Comparar precios del ecosistema</a></section>
@@ -197,7 +202,7 @@ function Landing() {
       <span id="soluciones" />
       <p className="eyebrow">El ecosistema Lukaris</p><h2>Soluciones para tu operación</h2>
       <Rail variant="product-grid" label="Productos Lukaris">{products.map((product) => <article className="card product" key={product.name}>
-        <span className="product-icon" aria-hidden="true">{product.icon}</span>
+        <ServiceImage service={productSlug(product)} />
         <h3>{product.name}</h3><span className="product-type">{product.type}</span><p>{product.description}</p><a className="button secondary" href={productLink(product)}>Conocer {product.name}</a>
       </article>)}</Rail>
     </section>

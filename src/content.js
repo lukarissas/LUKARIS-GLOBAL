@@ -3,11 +3,31 @@ export const contact = {
 };
 
 export const products = [
-  { name: 'LK ONE', icon: '◫', type: 'Gestión empresarial', description: 'Organiza clientes, citas, inventario y ventas en un solo lugar.' },
-  { name: 'LK POS', icon: '▤', type: 'Punto de venta', description: 'Gestiona ventas y caja con un punto de venta adaptable a tu operación.' },
-  { name: 'LK ORDER', icon: '▦', type: 'Pedidos por QR', description: 'Recibe pedidos desde la mesa y envíalos a las estaciones de preparación. Diseñado para restaurantes, bares y plazoletas.' },
-  { name: 'LK LOYALTY', icon: '◇', type: 'Fidelización', description: 'Crea recompensas personalizadas y facilita el registro de clientes con QR.' },
-  { name: 'LK COMMERCE', icon: '▣', type: 'Comercio electrónico', description: 'Organiza tu catálogo, el inventario y los pedidos de tus canales de venta.' },
+  {
+    name: 'LK ONE', type: 'Gestión empresarial',
+    description: 'Gestiona clientes, citas, servicios, inventario y ventas desde un espacio de trabajo compartido.',
+    detail: 'Pensado para negocios de servicios que necesitan coordinar agenda y equipo. Consulta el historial de tus clientes, organiza la atención y revisa los resultados del negocio desde la misma herramienta.',
+  },
+  {
+    name: 'LK POS', type: 'Punto de venta',
+    description: 'Registra ventas, consulta existencias y supervisa la caja durante toda la jornada.',
+    detail: 'Ayuda a comercios y equipos de atención a registrar lo que venden y hacer seguimiento al inventario y a los movimientos de caja. Elige el plan según el nivel de control y la cantidad de sedes que necesitas gestionar.',
+  },
+  {
+    name: 'LK ORDER', type: 'Pedidos por QR',
+    description: 'Conecta el menú del cliente con el equipo que recibe y prepara los pedidos.',
+    detail: 'El cliente abre el menú desde el celular con un QR y el equipo recibe el pedido. Según el plan, puedes identificar la mesa, seguir el estado de preparación o dirigir pedidos a distintas estaciones. Diseñado para restaurantes, bares y plazoletas.',
+  },
+  {
+    name: 'LK LOYALTY', type: 'Fidelización',
+    description: 'Invita a tus clientes a registrarse por QR y volver para canjear recompensas.',
+    detail: 'Empieza con puntos y beneficios ligados a compras. Según el plan, añade cupones, campañas y referidos o coordina el programa de fidelización de varias sedes.',
+  },
+  {
+    name: 'LK COMMERCE', type: 'Comercio electrónico',
+    description: 'Organiza tu catálogo de productos y da seguimiento a existencias y pedidos.',
+    detail: 'Pensado para comercios que quieren ordenar su oferta digital. Puedes empezar con el catálogo y ampliar la operación a inventario, pedidos o canales adicionales según el plan y la compatibilidad de las integraciones.',
+  },
 ];
 
 export const catalog = {

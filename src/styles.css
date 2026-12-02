@@ -155,3 +155,27 @@ section[id] { scroll-margin-top: 108px; }
 .faq details p { margin-top: 12px; }
 @media (max-width: 730px) { .solution-finder { grid-template-columns: minmax(0,1fr); } }
 @media (prefers-reduced-motion: reduce) { .solution-result { animation: none; } }
+
+.service-image {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(10px, 2vw, 20px);
+  background: #111;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 14px 36px #0004;
+}
+.service-image figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; align-items: baseline; }
+.service-image small { color: var(--muted); font-size: .72rem; }
+.service-metric { display: grid; margin: 12px 0; padding: 8px 10px; background: #202020; border-radius: 8px; }
+.service-metric strong { color: var(--accent); font-size: clamp(.95rem, 2vw, 1.35rem); }
+.service-image table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .78rem; }
+.service-image th, .service-image td { padding: 7px 3px; border-top: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
+.service-image th { color: var(--muted); }
+.service-image td span { color: var(--accent); }
+.product .service-image { margin-bottom: 8px; padding: 9px; }
+.product .service-image table { font-size: .7rem; }
+.service-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 64px); }
+.service-detail { max-width: 55ch; margin-bottom: 20px; }
+.custom-offer .service-image { width: min(100%, 340px); }
+@media (max-width: 730px) { .service-intro { grid-template-columns: minmax(0, 1fr); } }
