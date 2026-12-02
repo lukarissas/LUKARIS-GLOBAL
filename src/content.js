@@ -14,33 +14,40 @@ export const products = [
 
 export const catalog = {
   'lk-one': [
-    ['Starter', 40, 'CRM, agenda, servicios y gestión de empleados.'],
-    ['Professional', 70, 'CRM ampliado, inventario, ventas y reportes.'],
-    ['Enterprise', 120, 'Operación multisucursal y usuarios adicionales ilimitados.'],
+    { name: 'Starter', amount: 40, audience: 'Para equipos que quieren ordenar sus citas y dejar de repartir los datos de clientes entre varias herramientas.', features: ['CRM y ficha de clientes', 'Agenda y catálogo de servicios', 'Gestión de empleados'] },
+    { name: 'Professional', amount: 70, audience: 'Para negocios que también necesitan controlar existencias y entender cómo van sus ventas.', features: ['CRM ampliado', 'Control de inventario', 'Registro de ventas y reportes'] },
+    { name: 'Enterprise', amount: 120, audience: 'Para empresas con varias sedes y equipos que crecen.', features: ['Gestión multisucursal', 'Usuarios adicionales ilimitados'] },
   ],
   'lk-pos': [
-    ['Basic', 20, 'Ventas, clientes, inventario básico y control de caja.'],
-    ['Professional', 40, 'Inventario avanzado, proveedores, permisos y reportes.'],
-    ['Business', 70, 'Control multisucursal, transferencias de inventario y reportes consolidados.'],
-    ['Enterprise', 130, 'Configuración avanzada e integraciones según alcance.', true],
+    { name: 'Basic', amount: 20, audience: 'Para comercios que necesitan registrar cada venta y llevar el control diario de caja.', features: ['Ventas y clientes', 'Inventario básico', 'Control de caja'] },
+    { name: 'Professional', amount: 40, audience: 'Para equipos que necesitan más detalle sobre sus existencias, proveedores y permisos.', features: ['Inventario avanzado', 'Gestión de proveedores', 'Permisos y reportes'] },
+    { name: 'Business', amount: 70, audience: 'Para operaciones que mueven productos y revisan resultados entre sucursales.', features: ['Control multisucursal', 'Transferencias de inventario', 'Reportes consolidados'] },
+    { name: 'Enterprise', amount: 130, quote: true, audience: 'Para operaciones que requieren una configuración adaptada a sus procesos.', features: ['Configuración avanzada', 'Integraciones según alcance'] },
   ],
   'lk-order': [
-    ['Basic', 15, 'Menú digital, QR y pedidos desde el móvil.'],
-    ['Professional', 30, 'QR por mesa, estados de preparación y panel de cocina.'],
-    ['Business', 50, 'Múltiples menús, sucursales y estaciones de preparación.'],
-    ['Enterprise', 100, 'Integraciones y capacidad según el alcance de la operación.', true],
+    { name: 'Basic', amount: 15, audience: 'Para locales que quieren recibir los primeros pedidos digitales desde el celular del cliente.', features: ['Menú digital', 'Acceso mediante QR', 'Pedidos desde el móvil'] },
+    { name: 'Professional', amount: 30, audience: 'Para restaurantes que quieren identificar la mesa y seguir la preparación del pedido.', features: ['QR por mesa', 'Estados de preparación', 'Panel de cocina'] },
+    { name: 'Business', amount: 50, audience: 'Para equipos que coordinan varios menús, locales o áreas de preparación.', features: ['Múltiples menús y sucursales', 'Estaciones de preparación'] },
+    { name: 'Enterprise', amount: 100, quote: true, audience: 'Para operaciones con necesidades de capacidad o integración particulares.', features: ['Integraciones según alcance', 'Capacidad según la operación'] },
   ],
   'lk-loyalty': [
-    ['Basic', 10, 'Registro por QR, puntos, recompensas y canjes.'],
-    ['Pro', 20, 'Niveles, cupones, campañas y referidos.'],
-    ['Business', 40, 'Gestión multisucursal, estadísticas avanzadas y automatizaciones.'],
+    { name: 'Basic', amount: 10, audience: 'Para negocios que quieren empezar a premiar a sus clientes frecuentes.', features: ['Registro mediante QR', 'Acumulación de puntos', 'Recompensas y canjes'] },
+    { name: 'Pro', amount: 20, audience: 'Para negocios que quieren dar más motivos para volver y recomendar la marca.', features: ['Niveles y cupones', 'Campañas', 'Programa de referidos'] },
+    { name: 'Business', amount: 40, audience: 'Para marcas que quieren coordinar la fidelización de varias sedes.', features: ['Gestión multisucursal', 'Estadísticas avanzadas', 'Automatizaciones'] },
   ],
   'lk-commerce': [
-    ['Basic', 20, 'Catálogo digital y gestión de productos.'],
-    ['Pro', 40, 'Catálogo, inventario y gestión de pedidos.'],
-    ['Business', 80, 'Canales de venta e integración con POS según compatibilidad.'],
+    { name: 'Basic', amount: 20, audience: 'Para comercios que quieren organizar y mostrar su oferta en un catálogo digital.', features: ['Catálogo digital', 'Gestión de productos'] },
+    { name: 'Pro', amount: 40, audience: 'Para comercios que también necesitan dar seguimiento a existencias y pedidos.', features: ['Catálogo digital', 'Control de inventario', 'Gestión de pedidos'] },
+    { name: 'Business', amount: 80, audience: 'Para negocios que venden por varios canales y necesitan coordinar su operación.', features: ['Gestión de canales de venta', 'Integración con POS según compatibilidad'] },
   ],
 };
+
+export const useCases = [
+  { title: 'Llena tu agenda con más orden', description: 'Organiza citas, servicios y clientes para que tu equipo sepa qué atender y cuándo.', product: 'lk-one', label: 'Spas, barberías y servicios' },
+  { title: 'Del QR de la mesa a cocina', description: 'Permite que el cliente consulte el menú y pida desde su celular. El equipo puede seguir la preparación.', product: 'lk-order', label: 'Restaurantes y bares' },
+  { title: 'Lleva las cuentas del día', description: 'Registra ventas, consulta existencias y revisa la caja desde un solo punto de venta.', product: 'lk-pos', label: 'Tiendas y comercios' },
+  { title: 'Dales una razón para volver', description: 'Registra clientes por QR y recompensa sus próximas compras con puntos, cupones o beneficios.', product: 'lk-loyalty', label: 'Negocios con clientes frecuentes' },
+];
 
 export const productSlug = (product) => product.name.toLowerCase().replaceAll(' ', '-');
 

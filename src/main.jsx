@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { catalog, contact, legal, products, productSlug } from './content';
+import { catalog, contact, legal, products, productSlug, useCases } from './content';
 import '@fontsource-variable/instrument-sans';
 import './styles.css';
 import DemoForm from './DemoForm';
@@ -121,7 +121,7 @@ function Pricing({ product }) {
   const item = product ?? selection;
   return <section id="precios" className="wrap section">
     <div className="section-head">
-      <div><p className="eyebrow">Facturación en USD</p><h2>Planes y precios</h2></div>
+      <div><p className="eyebrow">Facturación en USD</p><h2>Planes y precios</h2><p className="pricing-note">Compara qué incluye cada plan y consulta el alcance para tu negocio.</p></div>
       <div className="billing" role="group" aria-label="Periodo de facturación">
         <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>Mensual</button>
         <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>Anual · −10 %</button>
@@ -137,11 +137,15 @@ function Pricing({ product }) {
       <a href={productLink(item)}>Conocer {item.name}</a>
     </div>}
     <div aria-live="polite" className="price-group">
-      <Rail key={item.name} variant="plan-grid" label={'Planes de ' + item.name}>{catalog[productSlug(item)].map(([name, amount, description, quote]) => <article className="card plan" key={name}>
-        <h4>{name}</h4>
+      <Rail key={item.name} variant="plan-grid" label={'Planes de ' + item.name}>{catalog[productSlug(item)].map(({ name, amount, audience, features, quote }) => <article className="card plan" key={name}>
+        <h3>{name}</h3>
         <p className="price">{annual && quote ? 'A cotizar' : (quote ? 'Desde ' : '') + 'US$ ' + formatMoney.format(annual ? amount * 12 * .9 : amount)}</p>
         <p className="period">{annual ? (quote ? 'Cotización anual' : 'Por año · pago anual') : 'Por mes'}</p>
-        <p>{description}</p>
+        {annual && !quote && <p className="plan-equivalent">Equivale a US$ {formatMoney.format(amount * .9)} al mes</p>}
+        <p className="plan-audience">{audience}</p>
+        <ul className="plan-features" aria-label={'Incluye ' + name}>
+          {features.map((feature) => <li key={feature}>{feature}</li>)}
+        </ul>
         <a className="button secondary" href={whatsappLink(
           'Hola, quisiera información sobre ' + item.name + ', plan ' + name + ', con facturación ' + (annual ? 'anual' : 'mensual') + '.'
         ) || base + '#contacto'}>Consultar {name}</a>
@@ -181,6 +185,20 @@ function Landing() {
         <span className="product-icon" aria-hidden="true">{product.icon}</span>
         <h3>{product.name}</h3><span className="product-type">{product.type}</span><p>{product.description}</p><a className="button secondary" href={productLink(product)}>Conocer {product.name}</a>
       </article>)}</Rail>
+    </section>
+    <section className="wrap section" aria-labelledby="use-cases-heading">
+      <h2 id="use-cases-heading">¿Qué quieres mejorar primero?</h2>
+      <div className="use-cases">
+        {useCases.map((entry) => {
+          const product = products.find((item) => productSlug(item) === entry.product);
+          return <article className="card use-case" key={entry.product}>
+            <p className="eyebrow">{entry.label}</p>
+            <h3>{entry.title}</h3>
+            <p>{entry.description}</p>
+            <a href={productLink(product)}>Explorar {product.name} <span aria-hidden="true">→</span></a>
+          </article>;
+        })}
+      </div>
     </section>
     <section id="contacto" className="wrap section">
       <div className="contact">
