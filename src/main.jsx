@@ -13,7 +13,7 @@ const productLink = (product) => base + 'productos/' + productSlug(product) + '/
 const legalLink = (key) => base + 'legal/' + key + '/';
 const path = window.location.pathname.slice(base.length).replace(/\/$/, '');
 const legalKey = path.startsWith('legal/') ? path.slice(6) : '';
-const appLink = 'https://app.lukaris.one/';
+const appLink = 'https://one.lukaris.one/?portal=1';
 const whatsappLink = (message) => /^\d{8,15}$/.test(contact.whatsapp)
   ? 'https://wa.me/' + contact.whatsapp + '?text=' + encodeURIComponent(message)
   : '';
