@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { catalog, contact, legal, products, productSlug, useCases } from './content';
 import '@fontsource-variable/instrument-sans';
 import './styles.css';
-import DemoForm from './DemoForm';
+import DemoPage, { demoPath } from './DemoPage';
 import ServiceImage from './ServiceImage';
 import { CustomOffer, CustomProject, SolutionFinder } from './Solutions';
 
@@ -17,7 +17,7 @@ const appLink = 'https://one.lukaris.one/?portal=1';
 const whatsappLink = (message) => /^\d{8,15}$/.test(contact.whatsapp)
   ? 'https://wa.me/' + contact.whatsapp + '?text=' + encodeURIComponent(message)
   : '';
-const demoLink = whatsappLink('Hola, me gustaría solicitar una demostración de Lukaris.') || base + '#contacto';
+const demoLink = demoPath(base);
 
 const responsible = {
   'Razón social': import.meta.env.VITE_LEGAL_NAME?.trim(),
@@ -30,6 +30,7 @@ const responsible = {
   'Vigencia de la política': import.meta.env.VITE_PRIVACY_EFFECTIVE_DATE?.trim(),
 };
 const legalReady = Object.values(responsible).every(Boolean);
+const demoFormEnabled = legalReady && import.meta.env.VITE_ENABLE_DEMO_FORM === 'true';
 
 function Brand() {
   return <a href={base} className="brand" aria-label="LUKARIS ONE, inicio"><span className="mark"><img src={base + 'lk-logo.png'} alt="" width="42" height="42" /></span><span>LUKARIS ONE</span></a>;
@@ -161,9 +162,7 @@ function Pricing({ product }) {
         <ul className="plan-features" aria-label={'Incluye ' + name}>
           {features.map((feature) => <li key={feature}>{feature}</li>)}
         </ul>
-        <a className="button secondary" href={whatsappLink(
-          'Hola, quisiera información sobre ' + item.name + ', plan ' + name + ', con facturación ' + (annual ? 'anual' : 'mensual') + '.'
-        ) || base + '#contacto'}>Consultar {name}</a>
+        <a className="button secondary" href={demoPath(base, productSlug(item), name, annual ? 'anual' : 'mensual')}>Consultar {name}</a>
       </article>)}</Rail>
     </div>
     {!product && <CustomOffer base={base} />}
@@ -179,7 +178,7 @@ function ProductPage({ product }) {
         <h1>{product.name}</h1>
         <p className="intro">{product.description}</p>
         <p className="service-detail">{product.detail}</p>
-        <a className="button primary" href="#precios">Ver planes de {product.name}</a>
+        <div className="actions"><a className="button primary" href="#precios">Ver planes</a><a className="button secondary" href={demoPath(base, productSlug(product))}>Solicitar demo de {product.name}</a></div>
       </div>
       <ServiceImage service={productSlug(product)} />
     </section>
@@ -225,9 +224,8 @@ function Landing() {
     <section id="contacto" className="wrap section">
       <div className="contact">
         <div><p className="eyebrow">Contacto comercial</p><h2>Hablemos de tu negocio</h2><p>Consulta sobre planes, demostraciones o soluciones para tu operación.</p></div>
-        {demoLink.startsWith('https://wa.me/') ? <a className="button primary" href={demoLink}>Solicitar demo por WhatsApp</a> : <p className="contact-status">WhatsApp comercial pendiente de publicación.</p>}
+        <a className="button primary" href={demoLink}>Solicitar una demo</a>
       </div>
-      {legalReady && import.meta.env.VITE_ENABLE_DEMO_FORM === 'true' && <DemoForm privacyUrl={legalLink('privacidad')} />}
     </section>
   </main>;
 }
@@ -262,6 +260,6 @@ const activeProduct = products.find((product) => path === 'productos/' + product
 
 createRoot(document.getElementById('root')).render(<>
   <a className="skip" href="#contenido">Saltar al contenido</a><Header />
-  {path === 'legal' || path.startsWith('legal/') ? <Legal /> : path === 'proyectos-personalizados' ? <CustomProject base={base} whatsappLink={whatsappLink} /> : activeProduct ? <ProductPage product={activeProduct} /> : path === 'precios' ? <main id="contenido"><Pricing /></main> : <Landing />}
+  {path === 'legal' || path.startsWith('legal/') ? <Legal /> : path === 'proyectos-personalizados' ? <CustomProject base={base} whatsappLink={whatsappLink} /> : path === 'demo' ? <DemoPage base={base} formEnabled={demoFormEnabled} privacyUrl={legalLink('privacidad')} whatsappLink={whatsappLink} /> : activeProduct ? <ProductPage product={activeProduct} /> : path === 'precios' ? <main id="contenido"><Pricing /></main> : <Landing />}
   <Footer />
 </>);
