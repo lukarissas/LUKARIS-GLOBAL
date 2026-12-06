@@ -54,7 +54,7 @@ section[id] { scroll-margin-top: 108px; }
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 4px;
-  scrollbar-color: #686868 #171717;
+  scrollbar-color: var(--line) var(--bg);
 }
 .rail-track > .card { scroll-snap-align: start; }
 .price-picker { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-top: 22px; }
@@ -160,21 +160,20 @@ section[id] { scroll-margin-top: 108px; }
   min-width: 0;
   margin: 0;
   padding: clamp(10px, 2vw, 20px);
-  background: #111;
+  background: var(--preview-bg);
+  color: var(--ink);
   border: 1px solid var(--line);
   border-radius: 14px;
-  box-shadow: 0 14px 36px #0004;
 }
 .service-image figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; align-items: baseline; }
 .service-image small { color: var(--muted); font-size: .72rem; }
-.service-metric { display: grid; margin: 12px 0; padding: 8px 10px; background: #202020; border-radius: 8px; }
+.service-metric { display: grid; margin: 12px 0; padding: 8px 10px; background: var(--preview-inset); border-radius: 8px; }
 .service-metric strong { color: var(--accent); font-size: clamp(.95rem, 2vw, 1.35rem); }
-.service-image table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .78rem; }
+.service-image table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: .84rem; line-height: 1.35; }
 .service-image th, .service-image td { padding: 7px 3px; border-top: 1px solid var(--line); text-align: left; overflow-wrap: anywhere; }
 .service-image th { color: var(--muted); }
-.service-image td span { color: var(--accent); }
-.product .service-image { margin-bottom: 8px; padding: 9px; }
-.product .service-image table { font-size: .7rem; }
+.service-image td:last-child { color: var(--accent); font-weight: 600; }
+.product .service-image { width: 100%; margin-block: 12px 16px; padding: 12px; }
 .service-intro { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 5vw, 64px); }
 .service-detail { max-width: 55ch; margin-bottom: 20px; }
 .custom-offer .service-image { width: min(100%, 340px); }
@@ -183,6 +182,7 @@ section[id] { scroll-margin-top: 108px; }
 :root[data-lk-theme] {
   --bg: var(--lk-page); --surface: var(--lk-panel); --ink: var(--lk-text);
   --muted: var(--lk-muted); --line: var(--lk-border); --focus: var(--lk-focus);
+  --preview-bg: var(--lk-panel); --preview-inset: var(--lk-control);
 }
 :root[data-lk-theme="light"] { --accent: #214568; }
 :root[data-lk-theme="light"] :is(.header, .preview, .preview-metrics div, .preview-chart, .product-icon, .contact, .product-menu a:hover, .product-menu a:focus-visible) {
@@ -190,4 +190,30 @@ section[id] { scroll-margin-top: 108px; }
   border-color: var(--lk-border);
 }
 :root[data-lk-theme="light"] .preview { box-shadow: 0 20px 60px #17212b1a; }
-:root[data-lk-theme="light"] .hero h1 em { color: var(--accent); }
+:root[data-lk-theme] .hero h1 em { color: var(--accent); }
+:root[data-lk-theme] :is(.preview, .preview-metrics div, .preview-chart) { color: var(--ink); border-color: var(--line); }
+:root[data-lk-theme] .preview { background: var(--preview-bg); }
+:root[data-lk-theme] :is(.preview-metrics div, .preview-chart) { background: var(--preview-inset); }
+:root[data-lk-theme] .bars i { background: var(--focus); opacity: .55; }
+:root[data-lk-theme] .bars i:nth-child(6) { background: var(--accent); opacity: 1; }
+:root[data-lk-theme] .product-menu a:hover { background: var(--preview-inset); }
+
+.product-copy { width: 100%; }
+.product-copy h3 { font-size: 1.25rem; }
+.product-copy .product-type { display: block; margin-block: 3px 8px; }
+.product-copy p:last-child { margin: 0; }
+.product .button { width: 100%; text-align: center; }
+
+@media (max-width: 730px) {
+  .header { position: relative; }
+  .header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding-block: 10px; }
+  .header .brand { grid-column: 1; grid-row: 1; }
+  .header .mobile-nav-toggle { grid-column: 2; grid-row: 1; justify-self: end; }
+  .header .lk-theme-selector { grid-column: 1; grid-row: 2; }
+  .header .app-access { grid-column: 2; grid-row: 2; }
+  .header nav { grid-column: 1 / -1; grid-row: 3; }
+  .rail-track.product-grid { grid-auto-columns: 100%; padding-inline: 0; scroll-padding-inline: 0; }
+  .rail-track.product-grid > .product { scroll-snap-align: start; }
+  .product .service-image table { font-size: .86rem; }
+  section[id] { scroll-margin-top: 20px; }
+}

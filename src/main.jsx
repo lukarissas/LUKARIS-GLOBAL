@@ -204,8 +204,11 @@ function Landing() {
       <span id="soluciones" />
       <p className="eyebrow">El ecosistema Lukaris</p><h2>Soluciones para tu operación</h2>
       <Rail variant="product-grid" label="Productos Lukaris">{products.map((product) => <article className="card product" key={product.name}>
+        <div className="product-copy">
+          <h3>{product.name}</h3><span className="product-type">{product.type}</span><p>{product.description}</p>
+        </div>
         <ServiceImage service={productSlug(product)} />
-        <h3>{product.name}</h3><span className="product-type">{product.type}</span><p>{product.description}</p><a className="button secondary" href={productLink(product)}>Conocer {product.name}</a>
+        <a className="button secondary" href={productLink(product)}>Conocer {product.name}</a>
       </article>)}</Rail>
     </section>
     <section className="wrap section" aria-labelledby="use-cases-heading">
