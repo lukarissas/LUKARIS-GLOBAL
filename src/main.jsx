@@ -1,3 +1,4 @@
+import ThemeSelector from './theme/EcosystemTheme.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { catalog, contact, legal, products, productSlug, useCases } from './content';
@@ -59,6 +60,7 @@ function Header() {
       <a href={base + 'proyectos-personalizados/'}>A medida</a>
       <a href={base + '#contacto'} onClick={() => setMenuOpen(false)}>Contacto</a>
     </nav>
+    <ThemeSelector />
     <a className="button secondary app-access" href={appLink}>Entrar a LK ONE</a>
   </div></header>;
 }
