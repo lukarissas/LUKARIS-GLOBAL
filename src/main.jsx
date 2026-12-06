@@ -276,7 +276,8 @@ function Legal() {
         {!legalReady && legalKey !== 'cookies' && <p className="draft">Identificación legal y vigencia pendientes de completar. El canal de atención disponible está en <a href={supportLink}>Soporte</a>.</p>}
         {doc.sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
         {legalKey !== 'cookies' && <section>
-          <h2>Responsable y canales de atención</h2>
+          <h2>Identificación y canales de atención</h2>
+          <p>Lukaris Outsourcing es el nombre comercial del proyecto.</p>
           <dl>{Object.entries(responsible).filter(([, value]) => value).map(([label, value]) => <React.Fragment key={label}>
             <dt>{label}</dt><dd>{label.startsWith('Correo') ? <a href={'mailto:' + value}>{value}</a> : value}</dd>
           </React.Fragment>)}</dl>

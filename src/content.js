@@ -1,6 +1,7 @@
 export const contact = {
   whatsapp: '573027016566',
   whatsappLabel: '+57 302 701 6566',
+  email: 'Lukaris.sas@gmail.com',
 };
 
 export const products = [
