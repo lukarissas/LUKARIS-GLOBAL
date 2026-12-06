@@ -179,3 +179,15 @@ section[id] { scroll-margin-top: 108px; }
 .service-detail { max-width: 55ch; margin-bottom: 20px; }
 .custom-offer .service-image { width: min(100%, 340px); }
 @media (max-width: 730px) { .service-intro { grid-template-columns: minmax(0, 1fr); } }
+
+:root[data-lk-theme] {
+  --bg: var(--lk-page); --surface: var(--lk-panel); --ink: var(--lk-text);
+  --muted: var(--lk-muted); --line: var(--lk-border); --focus: var(--lk-focus);
+}
+:root[data-lk-theme="light"] { --accent: #214568; }
+:root[data-lk-theme="light"] :is(.header, .preview, .preview-metrics div, .preview-chart, .product-icon, .contact, .product-menu a:hover, .product-menu a:focus-visible) {
+  background: var(--lk-panel);
+  border-color: var(--lk-border);
+}
+:root[data-lk-theme="light"] .preview { box-shadow: 0 20px 60px #17212b1a; }
+:root[data-lk-theme="light"] .hero h1 em { color: var(--accent); }
