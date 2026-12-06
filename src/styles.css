@@ -217,3 +217,20 @@ section[id] { scroll-margin-top: 108px; }
   .product .service-image table { font-size: .86rem; }
   section[id] { scroll-margin-top: 20px; }
 }
+
+.support-page { max-width: 760px; padding-block: clamp(28px, 6vw, 72px); }
+.support-page h1 { margin-bottom: 14px; }
+.support-page h2 { font-size: clamp(1.3rem, 3vw, 1.8rem); }
+.support-card { margin-block: 20px; }
+.support-card .actions { margin-block: 16px; }
+.support-page a:not(.button), .legal article a { text-decoration: underline; text-underline-offset: 3px; }
+.legal article { min-width: 0; overflow-wrap: anywhere; }
+.legal article dd { margin: 0 0 12px; color: var(--muted); }
+.legal article dt { font-weight: 650; }
+.legal-index { display: grid; gap: 8px; padding-inline-start: 20px; }
+@media (min-width: 731px) and (max-width: 980px) {
+  .header-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 10px; }
+  .header .mobile-nav-toggle { display: inline-flex; align-items: center; min-height: 44px; }
+  .header nav { display: none; grid-column: 1 / -1; }
+  .header nav.is-open { display: flex; flex-wrap: wrap; padding-bottom: 6px; }
+}

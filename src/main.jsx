@@ -12,6 +12,7 @@ const documentLinks = Object.entries(legal);
 const base = import.meta.env.BASE_URL;
 const productLink = (product) => base + 'productos/' + productSlug(product) + '/';
 const legalLink = (key) => base + 'legal/' + key + '/';
+const supportLink = base + 'soporte/';
 const path = window.location.pathname.slice(base.length).replace(/\/$/, '');
 const legalKey = path.startsWith('legal/') ? path.slice(6) : '';
 const appLink = 'https://one.lukaris.one/?portal=1';
@@ -20,13 +21,17 @@ const whatsappLink = (message) => /^\d{8,15}$/.test(contact.whatsapp)
   : '';
 const demoLink = whatsappLink('Hola, me gustaría solicitar una demostración de Lukaris.') || base + '#contacto';
 
+const supportEmail = import.meta.env.VITE_SUPPORT_EMAIL?.trim() || contact.email;
+const supportWhatsApp = whatsappLink('Hola, necesito soporte de Lukaris.');
+const supportNumber = contact.whatsappLabel;
+
 const responsible = {
-  'Razón social': import.meta.env.VITE_LEGAL_NAME?.trim(),
+  'Nombre legal o razón social': import.meta.env.VITE_LEGAL_NAME?.trim(),
   NIT: import.meta.env.VITE_LEGAL_TAX_ID?.trim(),
   Domicilio: import.meta.env.VITE_LEGAL_CITY?.trim(),
-  Dirección: import.meta.env.VITE_LEGAL_ADDRESS?.trim(),
+  'Dirección de notificación': import.meta.env.VITE_LEGAL_ADDRESS?.trim(),
   'Correo para consultas y reclamos': import.meta.env.VITE_PRIVACY_EMAIL?.trim(),
-  'Teléfono del responsable': import.meta.env.VITE_LEGAL_PHONE?.trim(),
+  'Teléfono del responsable': import.meta.env.VITE_LEGAL_PHONE?.trim() || supportNumber,
   'Área responsable': import.meta.env.VITE_PRIVACY_TEAM?.trim(),
   'Vigencia de la política': import.meta.env.VITE_PRIVACY_EFFECTIVE_DATE?.trim(),
 };
@@ -59,6 +64,7 @@ function Header() {
       <a href={base + 'precios/'}>Precios</a>
       <a href={base + 'proyectos-personalizados/'}>A medida</a>
       <a href={base + '#contacto'} onClick={() => setMenuOpen(false)}>Contacto</a>
+      <a href={supportLink}>Soporte</a>
     </nav>
     <ThemeSelector />
     <a className="button secondary app-access" href={appLink}>Entrar a LK ONE</a>
@@ -67,6 +73,7 @@ function Header() {
 
 function Footer() {
   return <footer className="wrap footer"><Brand /><nav aria-label="Documentos legales">
+    <a href={supportLink}>Soporte</a>
     {documentLinks.map(([key, doc]) => <a href={legalLink(key)} key={key}>{doc.title}</a>)}
   </nav></footer>;
 }
@@ -232,8 +239,25 @@ function Landing() {
         <div><p className="eyebrow">Contacto comercial</p><h2>Hablemos de tu negocio</h2><p>Consulta sobre planes, demostraciones o soluciones para tu operación.</p></div>
         {demoLink.startsWith('https://wa.me/') ? <a className="button primary" href={demoLink}>Solicitar demo por WhatsApp</a> : <p className="contact-status">WhatsApp comercial pendiente de publicación.</p>}
       </div>
-      {legalReady && import.meta.env.VITE_ENABLE_DEMO_FORM === 'true' && <DemoForm privacyUrl={legalLink('privacidad')} />}
+      {legalReady && import.meta.env.VITE_ENABLE_DEMO_FORM === 'true' && <DemoForm privacyUrl={legalLink('aviso')} />}
     </section>
+  </main>;
+}
+
+function Support() {
+  useEffect(() => { document.title = 'Soporte | LUKARIS ONE'; }, []);
+  return <main id="contenido" className="wrap support-page">
+    <h1>Soporte Lukaris</h1>
+    <p>Escríbenos para recibir ayuda con tu cuenta, reportar un problema, consultar una contratación o presentar una petición, queja o reclamo.</p>
+    <section className="card support-card" aria-labelledby="support-channels">
+      <h2 id="support-channels">Canales de atención</h2>
+      <div className="actions">
+        <a className="button primary" href={supportWhatsApp}>WhatsApp {supportNumber}</a>
+        {supportEmail && <a className="button secondary" href={'mailto:' + supportEmail}>{supportEmail}</a>}
+      </div>
+      <p>Menciona el producto, el correo asociado a tu cuenta y qué ocurrió. Si se trata de un cobro, agrega la fecha y referencia. Evita enviar contraseñas, códigos de acceso o datos de tarjetas.</p>
+    </section>
+    <p><a href={base + 'legal/'}>Centro legal</a> · <a href="https://www.sic.gov.co/">Superintendencia de Industria y Comercio</a></p>
   </main>;
 }
 
@@ -244,19 +268,24 @@ function Legal() {
   return <main id="contenido" className="wrap legal">
     <nav className="legal-nav" aria-label="Centro legal">
       <a aria-current={!legalKey ? 'page' : undefined} href={base + 'legal/'}>Centro legal</a>
+      <a href={supportLink}>Soporte</a>
       {documentLinks.map(([key, item]) => <a href={legalLink(key)} aria-current={key === legalKey ? 'page' : undefined} key={key}>{item.title}</a>)}
     </nav>
     <article><h1>{title}</h1>
       {doc ? <>
-        {!legalReady && <p className="draft">Documento en revisión. Identificación del responsable pendiente de confirmación.</p>}
+        {!legalReady && legalKey !== 'cookies' && <p className="draft">Identificación legal y vigencia pendientes de completar. El canal de atención disponible está en <a href={supportLink}>Soporte</a>.</p>}
         {doc.sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
-        {legalReady && legalKey === 'privacidad' && <section>
+        {legalKey !== 'cookies' && <section>
           <h2>Responsable y canales de atención</h2>
-          <dl>{Object.entries(responsible).map(([label, value]) => <React.Fragment key={label}>
+          <dl>{Object.entries(responsible).filter(([, value]) => value).map(([label, value]) => <React.Fragment key={label}>
             <dt>{label}</dt><dd>{label.startsWith('Correo') ? <a href={'mailto:' + value}>{value}</a> : value}</dd>
           </React.Fragment>)}</dl>
+          <p><a href={supportLink}>Abrir canales de atención</a></p>
         </section>}
-      </> : <p>Consulta la política de privacidad, los términos de uso y la información de cookies.</p>}
+        {legalKey === 'aviso' && <p><a href={legalLink('privacidad')}>Leer la política de tratamiento de datos</a></p>}
+        {doc.sources && <section><h2>Fuentes oficiales</h2><ul>{doc.sources.map(([label, url]) => <li key={url}><a href={url}>{label}</a></li>)}</ul></section>}
+      </> : <><p>Consulta los documentos sobre el uso de la plataforma, la contratación y el tratamiento de datos.</p>
+        <ul className="legal-index">{documentLinks.map(([key, item]) => <li key={key}><a href={legalLink(key)}>{item.title}</a></li>)}</ul></>}
     </article>
   </main>;
 }
@@ -267,6 +296,6 @@ const activeProduct = products.find((product) => path === 'productos/' + product
 
 createRoot(document.getElementById('root')).render(<>
   <a className="skip" href="#contenido">Saltar al contenido</a><Header />
-  {path === 'legal' || path.startsWith('legal/') ? <Legal /> : path === 'proyectos-personalizados' ? <CustomProject base={base} whatsappLink={whatsappLink} /> : activeProduct ? <ProductPage product={activeProduct} /> : path === 'precios' ? <main id="contenido"><Pricing /></main> : <Landing />}
+  {path === 'soporte' ? <Support /> : path === 'legal' || path.startsWith('legal/') ? <Legal /> : path === 'proyectos-personalizados' ? <CustomProject base={base} whatsappLink={whatsappLink} /> : activeProduct ? <ProductPage product={activeProduct} /> : path === 'precios' ? <main id="contenido"><Pricing /></main> : <Landing />}
   <Footer />
 </>);
