@@ -1,4 +1,4 @@
-import { products, productSlug } from '../../src/content.js';
+import { demoConsentText, products, productSlug } from '../../src/content.js';
 
 const productIds = new Set(products.map(productSlug));
 const respond = (body, status) => Response.json(body, {
@@ -34,6 +34,10 @@ export async function onRequestPost({ request, env }) {
     return respond({ error: 'Revisa los datos y la autorización de contacto.' }, 422);
   }
 
+  if (input.consentText !== demoConsentText) {
+    return respond({ error: 'Recarga la página para leer el aviso de privacidad actualizado.' }, 409);
+  }
+
   if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) {
     return respond({ error: 'El formulario está temporalmente indisponible. Puedes escribirnos por WhatsApp.' }, 503);
   }
@@ -48,7 +52,7 @@ export async function onRequestPost({ request, env }) {
         'Content-Type': 'application/json',
         Prefer: 'resolution=ignore-duplicates,return=minimal',
       },
-      body: JSON.stringify({ id, name, company, email, product, contact_authorized: true }),
+      body: JSON.stringify({ id, name, company, email, product, contact_authorized: true, contact_notice: demoConsentText }),
       signal: AbortSignal.timeout(8000),
     });
     if (result.ok) return respond({ ok: true }, 201);
