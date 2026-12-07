@@ -1,3 +1,5 @@
+export const demoConsentText = 'Autorizo el tratamiento de mi nombre, empresa, correo y producto de interés para responder y hacer seguimiento a esta solicitud.';
+
 export const contact = {
   whatsapp: '573027016566',
   whatsappLabel: '+57 302 701 6566',

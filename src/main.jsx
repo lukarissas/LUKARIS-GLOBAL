@@ -74,6 +74,7 @@ function Header() {
 function Footer() {
   return <footer className="wrap footer"><Brand /><nav aria-label="Documentos legales">
     <a href={supportLink}>Soporte</a>
+    <a href={legalLink('cookies') + '#preferencias'}>Preferencias del navegador</a>
     {documentLinks.map(([key, doc]) => <a href={legalLink(key)} key={key}>{doc.title}</a>)}
   </nav></footer>;
 }
@@ -275,6 +276,11 @@ function Legal() {
       {doc ? <>
         {!legalReady && legalKey !== 'cookies' && <p className="draft">Identificación legal y vigencia pendientes de completar. El canal de atención disponible está en <a href={supportLink}>Soporte</a>.</p>}
         {doc.sections.map(([heading, body]) => <section key={heading}><h2>{heading}</h2><p>{body}</p></section>)}
+        {legalKey === 'cookies' && <section id="preferencias">
+          <h2>Preferencias del navegador</h2>
+          <ThemeSelector />
+          <p>La landing no tiene analítica ni publicidad opcional activa.</p>
+        </section>}
         {legalKey !== 'cookies' && <section>
           <h2>Identificación y canales de atención</h2>
           <p>Lukaris Outsourcing es el nombre comercial del proyecto.</p>

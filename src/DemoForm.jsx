@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { products, productSlug } from './content';
+import { demoConsentText, products, productSlug } from './content';
 
 export default function DemoForm({ privacyUrl }) {
   const requestId = useRef(null);
@@ -16,7 +16,7 @@ export default function DemoForm({ privacyUrl }) {
       const response = await fetch('/api/demo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, id: requestId.current, authorized: data.authorized === 'on' }),
+        body: JSON.stringify({ ...data, id: requestId.current, authorized: data.authorized === 'on', consentText: demoConsentText }),
       });
       const result = await response.json();
       if (!response.ok || result.ok !== true) throw new Error(result.error ?? 'No pudimos guardar la solicitud.');
@@ -41,7 +41,7 @@ export default function DemoForm({ privacyUrl }) {
         {products.map((product) => <option key={product.name} value={productSlug(product)}>{product.name}</option>)}
       </select></label>
       <div hidden><label>Sitio web<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
-      <label className="demo-consent"><input type="checkbox" name="authorized" required /><span>Autorizo el tratamiento de mi nombre, empresa, correo y producto de interés para responder y hacer seguimiento a esta solicitud. <a href={privacyUrl}>Privacidad</a></span></label>
+      <label className="demo-consent"><input type="checkbox" name="authorized" required /><span>{demoConsentText} <a href={privacyUrl}>Privacidad</a></span></label>
       <button className="button primary" type="submit">{state.pending ? 'Enviando…' : 'Enviar solicitud'}</button>
     </fieldset>
     <p role={state.error ? 'alert' : 'status'}>{state.text}</p>
