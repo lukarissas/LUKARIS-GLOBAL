@@ -38,7 +38,7 @@ const responsible = {
 const legalReady = Object.values(responsible).every(Boolean);
 
 function Brand() {
-  return <a href={base} className="brand" aria-label="LUKARIS ONE, inicio"><span className="mark"><img src={base + 'lk-logo.png'} alt="" width="42" height="42" /></span><span>LUKARIS ONE</span></a>;
+  return <a href={base} className="brand" aria-label="Lukaris, inicio"><span className="mark"><img src={base + 'lk-logo.png'} alt="" width="42" height="42" /></span><span>Lukaris</span></a>;
 }
 
 function Header() {
@@ -67,7 +67,7 @@ function Header() {
       <a href={supportLink}>Soporte</a>
     </nav>
     <ThemeSelector />
-    <a className="button secondary app-access" href={appLink}>Entrar a LK ONE</a>
+    <a className="button secondary app-access" href={appLink}>Entrar a mis aplicaciones</a>
   </div></header>;
 }
 
@@ -92,6 +92,15 @@ function ProductPreview() {
 }
 
 const formatMoney = new Intl.NumberFormat('es', {maximumFractionDigits: 2});
+const formatPesos = new Intl.NumberFormat('es-CO', {maximumFractionDigits: 0});
+const configuredCopRate = Number(import.meta.env.VITE_COP_PER_USD);
+const copRate = Number.isFinite(configuredCopRate) && configuredCopRate > 0 ? configuredCopRate : null;
+const planGuidance = {
+  'lk-one': 'Elige LK ONE si necesitas coordinar citas, clientes y equipo. Para una operación centrada en vender y cuadrar caja, mira LK POS.',
+  'lk-pos': 'Usa LK POS para registrar ventas y controlar caja. Si recibes pedidos por QR, consulta también por LK ORDER.',
+  'lk-order': 'Usa LK ORDER para llevar pedidos del menú QR a preparación. Consulta por LK POS si también necesitas controlar caja.',
+  'lk-loyalty': 'Añade LK LOYALTY si quieres premiar las compras repetidas con puntos y recompensas. Consulta la compatibilidad con tu caja al elegir el plan.',
+};
 
 function Rail({ children, label, variant }) {
   const track = useRef(null);
@@ -143,6 +152,9 @@ function Pricing({ product }) {
     return () => window.removeEventListener('hashchange', updateSelection);
   }, []);
   const item = product ?? selection;
+  const slug = productSlug(item);
+  const hasTrial = slug === 'lk-one' || slug === 'lk-order';
+  const trialLink = whatsappLink('Hola, quiero solicitar una prueba de 7 días de ' + item.name + '.');
   return <section id="precios" className="wrap section">
     <div className="section-head">
       <div><p className="eyebrow">Facturación en USD</p><h2>Planes y precios</h2><p className="pricing-note">Compara qué incluye cada plan y consulta el alcance para tu negocio.</p></div>
@@ -160,11 +172,20 @@ function Pricing({ product }) {
       </select>
       <a href={productLink(item)}>Conocer {item.name}</a>
     </div>}
+    {planGuidance[slug] && <p className="pricing-note">{planGuidance[slug]}</p>}
+    {copRate && <p className="pricing-note">Equivalencias en pesos colombianos orientativas. La facturación se muestra en USD.</p>}
+    {hasTrial && trialLink && <div className="actions">
+      <a className="button primary" href={trialLink}>Solicitar prueba de 7 días</a>
+      <p className="pricing-note">Te atendemos por WhatsApp para coordinar la activación.</p>
+    </div>}
     <div aria-live="polite" className="price-group">
       <Rail key={item.name} variant="plan-grid" label={'Planes de ' + item.name}>{catalog[productSlug(item)].map(({ name, amount, audience, features, quote }) => <article className="card plan" key={name}>
         <h3>{name}</h3>
         <p className="price">{annual && quote ? 'A cotizar' : (quote ? 'Desde ' : '') + 'US$ ' + formatMoney.format(annual ? amount * 12 * .9 : amount)}</p>
         <p className="period">{annual ? (quote ? 'Cotización anual' : 'Por año · pago anual') : 'Por mes'}</p>
+        {copRate && !(annual && quote) && <p className="plan-equivalent">
+          {quote ? 'Desde ' : ''}COP {formatPesos.format(amount * (annual ? 12 * .9 : 1) * copRate)} aprox.
+        </p>}
         {annual && !quote && <p className="plan-equivalent">Equivale a US$ {formatMoney.format(amount * .9)} al mes</p>}
         <p className="plan-audience">{audience}</p>
         <ul className="plan-features" aria-label={'Incluye ' + name}>
@@ -180,7 +201,7 @@ function Pricing({ product }) {
 }
 
 function ProductPage({ product }) {
-  useEffect(() => { document.title = product.name + ' | LUKARIS ONE'; }, [product]);
+  useEffect(() => { document.title = product.name + ' | Lukaris'; }, [product]);
   return <main id="contenido">
     <section className="wrap product-intro service-intro">
       <div>
@@ -201,22 +222,11 @@ function Landing() {
   return <main id="contenido">
     <section className="hero wrap">
       <div><p className="eyebrow">Tecnología y soluciones empresariales</p>
-        <h1>Tu negocio, <em>mejor conectado.</em></h1>
-        <p className="intro">Gestiona tu operación, recibe pedidos y fideliza a tus clientes con el ecosistema Lukaris.</p>
-        <div className="actions"><a className="button primary" href={base + 'precios/'}>Ver planes</a><a className="button secondary" href={demoLink}>Solicitar una demo</a></div>
+        <h1>Software para gestionar citas, ventas, pedidos y fidelización</h1>
+        <p className="intro">Elige las herramientas de Lukaris que necesita tu negocio, desde la agenda de un spa hasta los pedidos por QR de un restaurante.</p>
+        <div className="actions"><a className="button primary" href="#selector">Encuentra tu solución</a><a className="button secondary" href={base + 'precios/'}>Ver planes</a></div>
       </div>
       <ProductPreview />
-    </section>
-    <section id="informacion" className="wrap section">
-      <span id="soluciones" />
-      <p className="eyebrow">El ecosistema Lukaris</p><h2>Soluciones para tu operación</h2>
-      <Rail variant="product-grid" label="Productos Lukaris">{products.map((product) => <article className="card product" key={product.name}>
-        <div className="product-copy">
-          <h3>{product.name}</h3><span className="product-type">{product.type}</span><p>{product.description}</p>
-        </div>
-        <ServiceImage service={productSlug(product)} />
-        <a className="button secondary" href={productLink(product)}>Conocer {product.name}</a>
-      </article>)}</Rail>
     </section>
     <section className="wrap section" aria-labelledby="use-cases-heading">
       <h2 id="use-cases-heading">¿Qué quieres mejorar primero?</h2>
@@ -233,6 +243,17 @@ function Landing() {
       </div>
     </section>
     <SolutionFinder base={base} />
+    <section id="informacion" className="wrap section">
+      <span id="soluciones" />
+      <p className="eyebrow">El ecosistema Lukaris</p><h2>Soluciones para tu operación</h2>
+      <Rail variant="product-grid" label="Productos Lukaris">{products.map((product) => <article className="card product" key={product.name}>
+        <div className="product-copy">
+          <h3>{product.name}</h3><span className="product-type">{product.type}</span><p>{product.description}</p>
+        </div>
+        <ServiceImage service={productSlug(product)} />
+        <a className="button secondary" href={productLink(product)}>Conocer {product.name}</a>
+      </article>)}</Rail>
+    </section>
     <section className="wrap section"><CustomOffer base={base} /></section>
     <section id="contacto" className="wrap section">
       <div className="contact">
@@ -245,7 +266,7 @@ function Landing() {
 }
 
 function Support() {
-  useEffect(() => { document.title = 'Soporte | LUKARIS ONE'; }, []);
+  useEffect(() => { document.title = 'Soporte | Lukaris'; }, []);
   return <main id="contenido" className="wrap support-page">
     <h1>Soporte Lukaris</h1>
     <p>Escríbenos para recibir ayuda con tu cuenta, reportar un problema, consultar una contratación o presentar una petición, queja o reclamo.</p>
@@ -264,7 +285,7 @@ function Support() {
 function Legal() {
   const doc = legalKey ? Object.hasOwn(legal, legalKey) && legal[legalKey] : null;
   const title = doc ? doc.title : legalKey ? 'Documento no encontrado' : 'Centro legal';
-  useEffect(() => { document.title = title + ' | LUKARIS ONE'; }, [title]);
+  useEffect(() => { document.title = title + ' | Lukaris'; }, [title]);
   return <main id="contenido" className="wrap legal">
     <nav className="legal-nav" aria-label="Centro legal">
       <a aria-current={!legalKey ? 'page' : undefined} href={base + 'legal/'}>Centro legal</a>
@@ -291,7 +312,7 @@ function Legal() {
   </main>;
 }
 
-if (path === 'proyectos-personalizados') document.title = 'Sistemas personalizados | LUKARIS ONE';
+if (path === 'proyectos-personalizados') document.title = 'Sistemas personalizados | Lukaris';
 
 const activeProduct = products.find((product) => path === 'productos/' + productSlug(product));
 
