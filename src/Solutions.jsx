@@ -7,7 +7,6 @@ const objectives = [
   ['Controlar ventas y caja', 'lk-pos', 'Registra ventas, inventario y movimientos de caja con LK POS.'],
   ['Recibir pedidos por QR', 'lk-order', 'Conecta el menú y los pedidos con las estaciones de preparación usando LK ORDER.'],
   ['Premiar a clientes frecuentes', 'lk-loyalty', 'Configura puntos y recompensas para tus clientes con LK LOYALTY.'],
-  ['Gestionar catálogo y pedidos', 'lk-commerce', 'Organiza productos, existencias y pedidos con LK COMMERCE.'],
   ['Crear un sistema propio', '', 'Diseña pantallas, módulos e integraciones para los procesos de tu negocio.'],
 ];
 
