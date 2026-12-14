@@ -25,11 +25,6 @@ export const products = [
     description: 'Invita a tus clientes a registrarse por QR y volver para canjear recompensas.',
     detail: 'Empieza con puntos y beneficios ligados a compras. Según el plan, añade cupones, campañas y referidos o coordina el programa de fidelización de varias sedes.',
   },
-  {
-    name: 'LK COMMERCE', type: 'Comercio electrónico',
-    description: 'Organiza tu catálogo de productos y da seguimiento a existencias y pedidos.',
-    detail: 'Pensado para comercios que quieren ordenar su oferta digital. Puedes empezar con el catálogo y ampliar la operación a inventario, pedidos o canales adicionales según el plan y la compatibilidad de las integraciones.',
-  },
 ];
 
 export const catalog = {
@@ -55,11 +50,6 @@ export const catalog = {
     { name: 'Pro', amount: 20, audience: 'Para negocios que quieren dar más motivos para volver y recomendar la marca.', features: ['Niveles y cupones', 'Campañas', 'Programa de referidos'] },
     { name: 'Business', amount: 40, audience: 'Para marcas que quieren coordinar la fidelización de varias sedes.', features: ['Gestión multisucursal', 'Estadísticas avanzadas', 'Automatizaciones'] },
   ],
-  'lk-commerce': [
-    { name: 'Basic', amount: 20, audience: 'Para comercios que quieren organizar y mostrar su oferta en un catálogo digital.', features: ['Catálogo digital', 'Gestión de productos'] },
-    { name: 'Pro', amount: 40, audience: 'Para comercios que también necesitan dar seguimiento a existencias y pedidos.', features: ['Catálogo digital', 'Control de inventario', 'Gestión de pedidos'] },
-    { name: 'Business', amount: 80, audience: 'Para negocios que venden por varios canales y necesitan coordinar su operación.', features: ['Gestión de canales de venta', 'Integración con POS según compatibilidad'] },
-  ],
 };
 
 export const useCases = [
@@ -80,7 +70,7 @@ export const legal = {
   terminos: {
     title: 'Términos y condiciones de uso',
     sections: [
-      ['Alcance', 'Estos términos describen el uso de lukaris.one, el acceso informativo a LK ONE, POS, ORDER, LOYALTY y COMMERCE, y los canales de demostración y contratación. Las condiciones particulares de un servicio se presentan antes de contratarlo.'],
+      ['Alcance', 'Estos términos describen el uso de lukaris.one, el acceso informativo a LK ONE, POS, ORDER y LOYALTY, y los canales de demostración y contratación. Las condiciones particulares de un servicio se presentan antes de contratarlo.'],
       ['Cuentas y acceso', 'Usa datos de registro veraces, protege tus credenciales y limita los permisos de tu equipo según sus funciones. Si administras una cuenta empresarial, confirma que tienes autorización para actuar por la empresa. Notifica por Soporte cualquier acceso no autorizado.'],
       ['Uso permitido', 'Usa el sitio y las aplicaciones respetando la ley y los derechos de terceros. Se prohíbe acceder a cuentas ajenas, suplantar identidades, interferir con el servicio, cargar contenido dañino o usar la plataforma para fraude o comunicaciones no autorizadas.'],
       ['Software y contenido', 'El acceso al software se rige por la licencia y el alcance acordados. Las marcas y materiales pertenecen a sus respectivos titulares. El cliente conserva sus derechos sobre la información que aporta y autoriza su uso para prestar y dar soporte al servicio según lo acordado.'],
