@@ -56,7 +56,19 @@ export async function handleWompi(request, env) {
     'expiration-time': expiration,
     'redirect-url': new URL('/precios/', url.origin).href,
   });
-  return respond({ url: checkout.href, reference, amount });
+  return respond({
+    url: checkout.href,
+    reference,
+    amount,
+    widget: {
+      publicKey: config.publicKey,
+      currency: 'COP',
+      amountInCents: amount,
+      reference,
+      expirationTime: expiration,
+      signature: { integrity: signature },
+    },
+  });
 }
 
 async function transactionStatus({ id, reference, amount }) {

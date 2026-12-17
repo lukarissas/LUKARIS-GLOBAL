@@ -57,8 +57,8 @@ En un entorno de preview configura `WOMPI_SANDBOX_ENABLED=true`,
 (secreto `test_integrity_`, como secreto del servidor) y
 `WOMPI_COP_PER_USD` (tasa de prueba en pesos por dólar).
 Abre `/precios/`, elige un plan con precio fijo y prueba el checkout.
-El monto final del piloto aparece en COP antes de abrir el checkout.
-Al regresar, conserva la misma pestaña para consultar el resultado.
+El monto final del piloto aparece en COP antes de abrir el widget de Wompi.
+El estado verificado aparece en la tarjeta del plan tras completar el pago.
 
 Este piloto registra el resultado únicamente en Wompi Sandbox. La activación
 de planes en Lukaris, los webhooks persistentes y la renovación automática

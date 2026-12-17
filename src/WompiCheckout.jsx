@@ -4,6 +4,36 @@ const endpoint = '/api/wompi';
 const storageKey = 'lukaris-wompi-sandbox';
 const pesos = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', currencyDisplay: 'code', maximumFractionDigits: 0 });
 
+let widgetLoading;
+
+function loadWidget() {
+  if (typeof window.WidgetCheckout === 'function') return Promise.resolve();
+  if (widgetLoading) return widgetLoading;
+  widgetLoading = new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = 'https://checkout.wompi.co/widget.js';
+    const timeout = window.setTimeout(fail, 12000);
+
+    function fail() {
+      window.clearTimeout(timeout);
+      script.remove();
+      reject(new Error('No pudimos cargar Wompi. Intenta de nuevo.'));
+    }
+
+    script.onload = () => {
+      window.clearTimeout(timeout);
+      if (typeof window.WidgetCheckout === 'function') resolve();
+      else fail();
+    };
+    script.onerror = fail;
+    document.head.append(script);
+  }).catch(error => {
+    widgetLoading = null;
+    throw error;
+  });
+  return widgetLoading;
+}
+
 async function requestWompi(input) {
   const response = await fetch(endpoint, {
     method: 'POST',
@@ -28,12 +58,19 @@ export function WompiCheckout({ product, plan, period }) {
   const [payment, setPayment] = useState(null);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
+  const [transactionId, setTransactionId] = useState(null);
+  const [status, setStatus] = useState(null);
+  const [checking, setChecking] = useState(false);
 
   async function prepare() {
     setPending(true);
     setError('');
     try {
-      setPayment(await requestWompi({ action: 'checkout', product, plan, period }));
+      const [quote] = await Promise.all([
+        requestWompi({ action: 'checkout', product, plan, period }),
+        loadWidget(),
+      ]);
+      setPayment(quote);
     } catch (exception) {
       setError(exception.message);
     } finally {
@@ -41,19 +78,53 @@ export function WompiCheckout({ product, plan, period }) {
     }
   }
 
-  function continueToWompi() {
+  async function checkStatus(id) {
+    setChecking(true);
+    setError('');
     try {
-      sessionStorage.setItem(storageKey, JSON.stringify({ reference: payment.reference, amount: payment.amount }));
-      window.location.assign(payment.url);
+      const verified = await requestWompi({
+        action: 'status', id, reference: payment.reference, amount: payment.amount,
+      });
+      setStatus(verified.status);
+    } catch (exception) {
+      setError(exception.message);
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  function openWompi() {
+    setError('');
+    if (Date.parse(payment.widget.expirationTime) <= Date.now()) {
+      setPayment(null);
+      setError('El total de prueba venció. Genera uno nuevo.');
+      return;
+    }
+    try {
+      const checkout = new window.WidgetCheckout(payment.widget);
+      checkout.open(result => {
+        const id = result?.transaction?.id;
+        if (!id) return;
+        setTransactionId(id);
+        checkStatus(id);
+      });
     } catch {
-      setError('Activa el almacenamiento de sesión para verificar tu pago al regresar.');
+      setError('No pudimos abrir Wompi. Intenta de nuevo.');
     }
   }
 
   return <div className="actions">
     {payment ? <>
       <p>Total de prueba: {pesos.format(payment.amount / 100)}</p>
-      <button type="button" className="button primary" onClick={continueToWompi}>Continuar a Wompi</button>
+      {transactionId ? <>
+        <p role="status">{checking ? 'Consultando el pago de prueba…' : Object.hasOwn(statusLabels, status)
+          ? statusLabels[status]
+          : 'Estado aún por confirmar.'}</p>
+        {(!status || status === 'PENDING') && <button type="button" className="button secondary"
+          disabled={checking} onClick={() => checkStatus(transactionId)}>Consultar estado</button>}
+        {['DECLINED', 'VOIDED', 'ERROR'].includes(status) && <button type="button" className="button secondary"
+          onClick={() => { setPayment(null); setTransactionId(null); setStatus(null); }}>Iniciar otro pago</button>}
+      </> : <button type="button" className="button primary" onClick={openWompi}>Abrir pago de prueba</button>}
     </> : <button type="button" className="button secondary" disabled={pending} onClick={prepare}>
       {pending ? 'Calculando total…' : 'Probar pago con Wompi'}
     </button>}
