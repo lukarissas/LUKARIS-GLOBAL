@@ -49,3 +49,17 @@ npx wrangler deploy --config wrangler.landing.jsonc
 Comprueba que Wrangler esté conectado a la cuenta propietaria de `lukaris-landing`. El archivo de configuración define el Worker y sus archivos estáticos; revisa en Cloudflare que el dominio personalizado del Worker siga asignado a `www.lukaris.one`.
 
 La landing funciona con WhatsApp y sin base comercial. Para activar el formulario en Workers, prepara la tabla de leads en un Supabase dedicado, configura `SUPABASE_URL` y el secreto `SUPABASE_SECRET_KEY` en el Worker, y habilita `LANDING_DEMO_ENABLED=true` en el entorno del servidor. Compila primero con las variables públicas legales y `VITE_ENABLE_DEMO_FORM=true`. Verifica el envío de una solicitud de prueba y su registro antes de anunciar el formulario.
+
+## Wompi Sandbox
+
+En un entorno de preview configura `WOMPI_SANDBOX_ENABLED=true`,
+`WOMPI_PUBLIC_KEY` (llave `pub_test_`), `WOMPI_INTEGRITY_SECRET`
+(secreto `test_integrity_`, como secreto del servidor) y
+`WOMPI_COP_PER_USD` (tasa de prueba en pesos por dólar).
+Abre `/precios/`, elige un plan con precio fijo y prueba el checkout.
+El piloto usa importes fijos en COP en el servidor. El pago anual equivale a doce mensualidades con un 10 % de descuento. El total aparece antes de abrir el widget de Wompi.
+El estado verificado aparece en la tarjeta del plan tras completar el pago.
+
+Este piloto registra el resultado únicamente en Wompi Sandbox. La activación
+de planes en Lukaris, los webhooks persistentes y la renovación automática
+requieren la integración con el sistema de suscripciones.

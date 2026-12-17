@@ -5,6 +5,7 @@ import { catalog, contact, legal, products, productSlug, useCases } from './cont
 import '@fontsource-variable/instrument-sans';
 import './styles.css';
 import DemoForm from './DemoForm';
+import { useWompiSandbox, WompiCheckout, WompiResult } from './WompiCheckout';
 import ServiceImage from './ServiceImage';
 import { CustomOffer, CustomProject, SolutionFinder } from './Solutions';
 
@@ -141,6 +142,7 @@ function Rail({ children, label, variant }) {
 }
 
 function Pricing({ product }) {
+  const wompiEnabled = useWompiSandbox();
   const [annual, setAnnual] = useState(false);
   const [selection, setSelection] = useState(() => products.find((item) => '#' + productSlug(item) === window.location.hash) ?? products[0]);
   useEffect(() => {
@@ -178,6 +180,7 @@ function Pricing({ product }) {
       <a className="button primary" href={trialLink}>Solicitar prueba de 7 días</a>
       <p className="pricing-note">Te atendemos por WhatsApp para coordinar la activación.</p>
     </div>}
+    {!product && <WompiResult />}
     <div aria-live="polite" className="price-group">
       <Rail key={item.name} variant="plan-grid" label={'Planes de ' + item.name}>{catalog[productSlug(item)].map(({ name, amount, audience, features, quote }) => <article className="card plan" key={name}>
         <h3>{name}</h3>
@@ -194,6 +197,9 @@ function Pricing({ product }) {
         <a className="button secondary" href={whatsappLink(
           'Hola, quisiera información sobre ' + item.name + ', plan ' + name + ', con facturación ' + (annual ? 'anual' : 'mensual') + '.'
         ) || base + '#contacto'}>Consultar {name}</a>
+        {wompiEnabled && !quote && slug !== 'lk-commerce' && <WompiCheckout
+          key={annual ? 'annual' : 'monthly'} product={slug} plan={name} period={annual ? 'annual' : 'monthly'}
+        />}
       </article>)}</Rail>
     </div>
     {!product && <CustomOffer base={base} />}
