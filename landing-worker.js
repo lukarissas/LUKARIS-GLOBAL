@@ -1,7 +1,9 @@
 import { onRequestPost } from './functions/api/demo.js';
+import { handleWompi } from './functions/api/wompi.js';
 
 export default {
   async fetch(request, env) {
+    if (new URL(request.url).pathname === '/api/wompi') return handleWompi(request, env);
     if (new URL(request.url).pathname !== '/api/demo') {
       return env.ASSETS.fetch(request);
     }
