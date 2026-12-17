@@ -1,4 +1,10 @@
-import { catalog } from '../../src/content.js';
+// Fixed sandbox amounts in Colombian pesos. Review margins before enabling live charges.
+const monthlyCop = {
+  'lk-one': { Starter: 160000, Professional: 280000, Enterprise: 480000 },
+  'lk-pos': { Basic: 80000, Professional: 160000, Business: 280000 },
+  'lk-order': { Basic: 60000, Professional: 120000, Business: 200000 },
+  'lk-loyalty': { Basic: 40000, Pro: 80000, Business: 160000 },
+};
 
 const respond = (body, status = 200) => Response.json(body, {
   status,
@@ -6,13 +12,11 @@ const respond = (body, status = 200) => Response.json(body, {
 });
 
 function configuration(env) {
-  const rate = Number(env.WOMPI_COP_PER_USD);
   if (
     env.WOMPI_SANDBOX_ENABLED === 'true' &&
     /^pub_test_[a-zA-Z0-9]+$/.test(env.WOMPI_PUBLIC_KEY ?? '') &&
-    /^test_integrity_.+/.test(env.WOMPI_INTEGRITY_SECRET ?? '') &&
-    Number.isFinite(rate) && rate > 0
-  ) return { rate, publicKey: env.WOMPI_PUBLIC_KEY, secret: env.WOMPI_INTEGRITY_SECRET };
+    /^test_integrity_.+/.test(env.WOMPI_INTEGRITY_SECRET ?? '')
+  ) return { publicKey: env.WOMPI_PUBLIC_KEY, secret: env.WOMPI_INTEGRITY_SECRET };
   return null;
 }
 
@@ -29,17 +33,13 @@ export async function handleWompi(request, env) {
   if (input?.action !== 'checkout') return respond({ error: 'Solicitud inválida.' }, 400);
 
   const { product, plan, period } = input;
-  const plans = typeof product === 'string' && Object.hasOwn(catalog, product) ? catalog[product] : null;
-  const offer = product !== 'lk-commerce' && plans?.find(item => item.name === plan && !item.quote);
-  if (!offer || !['monthly', 'annual'].includes(period)) {
+  const plans = typeof product === 'string' && Object.hasOwn(monthlyCop, product) ? monthlyCop[product] : null;
+  const monthly = plans && typeof plan === 'string' && Object.hasOwn(plans, plan) ? plans[plan] : null;
+  if (!monthly || !['monthly', 'annual'].includes(period)) {
     return respond({ error: 'Este plan requiere una consulta comercial.' }, 400);
   }
 
-  const pesos = Math.round(offer.amount * (period === 'annual' ? 10.8 : 1) * config.rate);
-  const amount = pesos * 100;
-  if (!Number.isSafeInteger(amount) || amount < 100) {
-    return respond({ error: 'El importe del plan está indisponible.' }, 503);
-  }
+  const amount = monthly * (period === 'annual' ? 1080 : 100);
 
   const reference = 'lktest-' + crypto.randomUUID();
   const expiration = new Date(Date.now() + 30 * 60_000).toISOString();
