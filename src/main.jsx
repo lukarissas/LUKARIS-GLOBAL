@@ -1,20 +1,19 @@
 import ThemeSelector from './theme/EcosystemTheme.jsx';
 import React, { useEffect, useRef, useState } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { catalog, contact, legal, products, productSlug, useCases } from './content';
 import '@fontsource-variable/instrument-sans';
 import './styles.css';
 import DemoForm from './DemoForm';
 import ServiceImage from './ServiceImage';
 import { CustomOffer, CustomProject, SolutionFinder } from './Solutions';
+import { getSeo, homeHeading, normalizeRoute, productSeo } from './seo.js';
 
 const documentLinks = Object.entries(legal);
 const base = import.meta.env.BASE_URL;
 const productLink = (product) => base + 'productos/' + productSlug(product) + '/';
 const legalLink = (key) => base + 'legal/' + key + '/';
 const supportLink = base + 'soporte/';
-const path = window.location.pathname.slice(base.length).replace(/\/$/, '');
-const legalKey = path.startsWith('legal/') ? path.slice(6) : '';
 const appLink = 'https://one.lukaris.one/?portal=1';
 const whatsappLink = (message) => /^\d{8,15}$/.test(contact.whatsapp)
   ? 'https://wa.me/' + contact.whatsapp + '?text=' + encodeURIComponent(message)
@@ -142,12 +141,13 @@ function Rail({ children, label, variant }) {
 
 function Pricing({ product }) {
   const [annual, setAnnual] = useState(false);
-  const [selection, setSelection] = useState(() => products.find((item) => '#' + productSlug(item) === window.location.hash) ?? products[0]);
+  const [selection, setSelection] = useState(products[0]);
   useEffect(() => {
     function updateSelection() {
       const item = products.find((entry) => '#' + productSlug(entry) === window.location.hash);
       setSelection(item ?? products[0]);
     }
+    updateSelection();
     window.addEventListener('hashchange', updateSelection);
     return () => window.removeEventListener('hashchange', updateSelection);
   }, []);
@@ -157,7 +157,7 @@ function Pricing({ product }) {
   const trialLink = whatsappLink('Hola, quiero solicitar una prueba de 7 días de ' + item.name + '.');
   return <section id="precios" className="wrap section">
     <div className="section-head">
-      <div><p className="eyebrow">Facturación en USD</p><h2>Planes y precios</h2><p className="pricing-note">Compara qué incluye cada plan y consulta el alcance para tu negocio.</p></div>
+      <div><p className="eyebrow">Facturación en USD</p>{product ? <h2>Planes y precios</h2> : <h1>Planes y precios de Lukaris</h1>}<p className="pricing-note">Compara qué incluye cada plan y consulta el alcance para tu negocio.</p></div>
       <div className="billing" role="group" aria-label="Periodo de facturación">
         <button type="button" aria-pressed={!annual} onClick={() => setAnnual(false)}>Mensual</button>
         <button type="button" aria-pressed={annual} onClick={() => setAnnual(true)}>Anual · −10 %</button>
@@ -201,12 +201,11 @@ function Pricing({ product }) {
 }
 
 function ProductPage({ product }) {
-  useEffect(() => { document.title = product.name + ' | Lukaris'; }, [product]);
   return <main id="contenido">
     <section className="wrap product-intro service-intro">
       <div>
         <p className="eyebrow">{product.type}</p>
-        <h1>{product.name}</h1>
+        <h1>{productSeo[productSlug(product)].heading}</h1>
         <p className="intro">{product.description}</p>
         <p className="service-detail">{product.detail}</p>
         <a className="button primary" href="#precios">Ver planes de {product.name}</a>
@@ -222,7 +221,7 @@ function Landing() {
   return <main id="contenido">
     <section className="hero wrap">
       <div><p className="eyebrow">Tecnología y soluciones empresariales</p>
-        <h1>Software para gestionar citas, ventas, pedidos y fidelización</h1>
+        <h1>{homeHeading}</h1>
         <p className="intro">Elige las herramientas de Lukaris que necesita tu negocio, desde la agenda de un spa hasta los pedidos por QR de un restaurante.</p>
         <div className="actions"><a className="button primary" href="#selector">Encuentra tu solución</a><a className="button secondary" href={base + 'precios/'}>Ver planes</a></div>
       </div>
@@ -266,7 +265,6 @@ function Landing() {
 }
 
 function Support() {
-  useEffect(() => { document.title = 'Soporte | Lukaris'; }, []);
   return <main id="contenido" className="wrap support-page">
     <h1>Soporte Lukaris</h1>
     <p>Escríbenos para recibir ayuda con tu cuenta, reportar un problema, consultar una contratación o presentar una petición, queja o reclamo.</p>
@@ -282,10 +280,9 @@ function Support() {
   </main>;
 }
 
-function Legal() {
+function Legal({ legalKey }) {
   const doc = legalKey ? Object.hasOwn(legal, legalKey) && legal[legalKey] : null;
   const title = doc ? doc.title : legalKey ? 'Documento no encontrado' : 'Centro legal';
-  useEffect(() => { document.title = title + ' | Lukaris'; }, [title]);
   return <main id="contenido" className="wrap legal">
     <nav className="legal-nav" aria-label="Centro legal">
       <a aria-current={!legalKey ? 'page' : undefined} href={base + 'legal/'}>Centro legal</a>
@@ -312,12 +309,26 @@ function Legal() {
   </main>;
 }
 
-if (path === 'proyectos-personalizados') document.title = 'Sistemas personalizados | Lukaris';
+function NotFound() {
+  return <main id="contenido" className="wrap section"><h1>Página no encontrada</h1><p>Encuentra nuestros productos y soluciones empresariales desde la página de inicio.</p><a className="button primary" href={base}>Volver al inicio</a></main>;
+}
 
-const activeProduct = products.find((product) => path === 'productos/' + productSlug(product));
+export function App({ route = '' }) {
+  const path = normalizeRoute(route);
+  const legalKey = path.startsWith('legal/') ? path.slice(6) : '';
+  const activeProduct = products.find(product => path === 'productos/' + productSlug(product));
+  return <>
+    <a className="skip" href="#contenido">Saltar al contenido</a><Header />
+    {getSeo(path).noindex ? <NotFound /> : path === 'soporte' ? <Support /> : path === 'legal' || path.startsWith('legal/') ? <Legal legalKey={legalKey} /> : path === 'proyectos-personalizados' ? <CustomProject base={base} whatsappLink={whatsappLink} /> : activeProduct ? <ProductPage product={activeProduct} /> : path === 'precios' ? <main id="contenido"><Pricing /></main> : <Landing />}
+    <Footer />
+  </>;
+}
 
-createRoot(document.getElementById('root')).render(<>
-  <a className="skip" href="#contenido">Saltar al contenido</a><Header />
-  {path === 'soporte' ? <Support /> : path === 'legal' || path.startsWith('legal/') ? <Legal /> : path === 'proyectos-personalizados' ? <CustomProject base={base} whatsappLink={whatsappLink} /> : activeProduct ? <ProductPage product={activeProduct} /> : path === 'precios' ? <main id="contenido"><Pricing /></main> : <Landing />}
-  <Footer />
-</>);
+if (!import.meta.env.SSR) {
+  const route = normalizeRoute(window.location.pathname.slice(base.length));
+  document.title = getSeo(route).title;
+  const root = document.getElementById('root');
+  const app = <App route={route} />;
+  if (root.dataset.prerendered === 'true' && !getSeo(route).noindex) hydrateRoot(root, app);
+  else createRoot(root).render(app);
+}

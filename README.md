@@ -15,7 +15,7 @@ npm run preview
 
 Importa este repositorio desde **Workers & Pages** con la rama de producción `main`, el directorio raíz del repositorio, el comando `npm run build` y el directorio de salida `dist`.
 
-Las páginas de producto, precios y documentos legales se generan como rutas estáticas. La landing funciona sin variables de entorno ni base de datos. Los precios, el contacto y los textos legales se editan en `src/content.js`. Los documentos legales están marcados como borradores.
+Las páginas de producto, precios y documentos legales se prerenderizan como HTML completo desde React y se hidratan en el navegador. Cada ruta tiene metadatos propios, URL canónica y datos estructurados; el build genera sitemap.xml, robots.txt y 404.html. La landing funciona sin variables de entorno ni base de datos. Los precios, el contacto y los textos legales se editan en `src/content.js`. Los documentos legales están marcados como borradores.
 
 Para usar el dominio definitivo, agrégalo al proyecto en **Custom domains**. Mantén la aplicación LK ONE en su propio proyecto de Cloudflare.
 
@@ -49,3 +49,12 @@ npx wrangler deploy --config wrangler.landing.jsonc
 Comprueba que Wrangler esté conectado a la cuenta propietaria de `lukaris-landing`. El archivo de configuración define el Worker y sus archivos estáticos; revisa en Cloudflare que el dominio personalizado del Worker siga asignado a `www.lukaris.one`.
 
 La landing funciona con WhatsApp y sin base comercial. Para activar el formulario en Workers, prepara la tabla de leads en un Supabase dedicado, configura `SUPABASE_URL` y el secreto `SUPABASE_SECRET_KEY` en el Worker, y habilita `LANDING_DEMO_ENABLED=true` en el entorno del servidor. Compila primero con las variables públicas legales y `VITE_ENABLE_DEMO_FORM=true`. Verifica el envío de una solicitud de prueba y su registro antes de anunciar el formulario.
+
+## SEO y verificación
+
+```sh
+npm run build
+node --test tests/seo.test.mjs
+```
+
+El dominio canónico sigue la redirección permanente vigente desde www: https://lukaris.one/. El sitemap contiene las páginas comerciales públicas; no incluye portales de acceso, datos de clientes ni LK COMMERCE. No se han creado reseñas ni puntuaciones inventadas. Tras desplegar, verifica https://lukaris.one/robots.txt y https://lukaris.one/sitemap.xml, así como las rutas de producto y el estado 404 de una ruta inexistente. Añade el dominio en Google Search Console y envía el sitemap cuando la propiedad esté verificada.
