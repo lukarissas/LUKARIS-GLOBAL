@@ -3,12 +3,14 @@ import './ecosystem-theme.css';
 
 const key = 'lk-display-mode';
 const modes = { system: 'Sistema', light: 'Claro', dark: 'Oscuro' };
-const scheme = window.matchMedia('(prefers-color-scheme: dark)');
-const shared = /(^|\.)lukaris\.one$/i.test(location.hostname) && location.protocol === 'https:';
+const browser = typeof window !== 'undefined';
+const scheme = browser ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+const shared = browser && /(^|\.)lukaris\.one$/i.test(location.hostname) && location.protocol === 'https:';
 const listeners = new Set();
 const valid = value => Object.hasOwn(modes, value);
 const cookieMode = () => document.cookie.match(/(?:^|; )lk-display-mode=(system|dark|light)(?:;|$)/)?.[1];
 function storedMode() {
+  if (!browser) return null;
   try {
     const value = (shared && cookieMode()) || localStorage.getItem(key);
     return valid(value) ? value : null;
@@ -17,10 +19,11 @@ function storedMode() {
 
 let mode = storedMode() ?? 'system';
 export function resolvedMode(value = mode) {
-  return value === 'system' ? (scheme.matches ? 'dark' : 'light') : value;
+  return value === 'system' ? (scheme?.matches ? 'dark' : 'light') : value;
 }
 
 function applyMode() {
+  if (!browser) return;
   const resolved = resolvedMode();
   document.documentElement.dataset.lkTheme = resolved;
   document.body.dataset.lkAppearance = resolved;
@@ -34,13 +37,14 @@ function refresh() {
 }
 
 export function setDisplayMode(value) {
-  if (!valid(value)) return;
+  if (!browser || !valid(value)) return;
   mode = value;
   try { localStorage.setItem(key, value); } catch { /* The current page can still apply the mode. */ }
   if (shared) document.cookie = key + '=' + value + '; Domain=lukaris.one; Path=/; Max-Age=31536000; SameSite=Lax; Secure';
   applyMode();
 }
 
+if (browser) {
 applyMode();
 scheme.addEventListener('change', applyMode);
 window.addEventListener('storage', event => { if (event.key === key || event.key === null) refresh(); });
@@ -48,6 +52,7 @@ window.addEventListener('pageshow', refresh);
 window.addEventListener('focus', refresh);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 if (shared) window.cookieStore?.addEventListener('change', refresh);
+}
 
 function subscribe(listener) {
   listeners.add(listener);
@@ -55,11 +60,11 @@ function subscribe(listener) {
 }
 
 export function useDisplayMode() {
-  return useSyncExternalStore(subscribe, () => mode);
+  return useSyncExternalStore(subscribe, () => mode, () => 'system');
 }
 
 export function useResolvedMode() {
-  return useSyncExternalStore(subscribe, resolvedMode);
+  return useSyncExternalStore(subscribe, resolvedMode, () => 'light');
 }
 
 const themeIconPaths = {

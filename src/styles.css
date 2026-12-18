@@ -234,3 +234,7 @@ section[id] { scroll-margin-top: 108px; }
   .header nav { display: none; grid-column: 1 / -1; }
   .header nav.is-open { display: flex; flex-wrap: wrap; padding-bottom: 6px; }
 }
+
+/* Keep descriptive SEO headings sized for the existing two-column layout. */
+.service-intro h1 { font-size: clamp(2.35rem, 4.7vw, 4.25rem); text-wrap: balance; overflow-wrap: anywhere; }
+.section-head h1 { font-size: clamp(2.25rem, 4.2vw, 3.75rem); }
