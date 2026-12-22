@@ -101,6 +101,15 @@ export function WompiCheckout({ product, plan, period }) {
       return;
     }
     try {
+      sessionStorage.setItem(storageKey, JSON.stringify({
+        reference: payment.reference,
+        amount: payment.amount,
+      }));
+    } catch {
+      setError('No pudimos guardar la referencia. Habilita el almacenamiento de esta pestaña e intenta de nuevo.');
+      return;
+    }
+    try {
       const checkout = new window.WidgetCheckout(payment.widget);
       checkout.open(result => {
         const id = result?.transaction?.id;
