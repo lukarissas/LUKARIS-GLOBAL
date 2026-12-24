@@ -2,6 +2,7 @@ import ThemeSelector from './theme/EcosystemTheme.jsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { catalog, contact, legal, products, productSlug, useCases } from './content';
+import { planDisplayOrder, isRecommended, planPrice } from './pricing.mjs';
 import '@fontsource-variable/instrument-sans';
 import './styles.css';
 import DemoForm from './DemoForm';
@@ -153,6 +154,7 @@ function Pricing({ product }) {
   }, []);
   const item = product ?? selection;
   const slug = productSlug(item);
+  const plans = planDisplayOrder(catalog[slug]);
   const hasTrial = slug === 'lk-one' || slug === 'lk-order';
   const trialLink = whatsappLink('Hola, quiero solicitar una prueba de 7 días de ' + item.name + '.');
   return <section id="precios" className="wrap section">
@@ -179,22 +181,34 @@ function Pricing({ product }) {
       <p className="pricing-note">Te atendemos por WhatsApp para coordinar la activación.</p>
     </div>}
     <div aria-live="polite" className="price-group">
-      <Rail key={item.name} variant="plan-grid" label={'Planes de ' + item.name}>{catalog[productSlug(item)].map(({ name, amount, audience, features, quote }) => <article className="card plan" key={name}>
-        <h3>{name}</h3>
-        <p className="price">{annual && quote ? 'A cotizar' : (quote ? 'Desde ' : '') + 'US$ ' + formatMoney.format(annual ? amount * 12 * .9 : amount)}</p>
-        <p className="period">{annual ? (quote ? 'Cotización anual' : 'Por año · pago anual') : 'Por mes'}</p>
-        {copRate && !(annual && quote) && <p className="plan-equivalent">
-          {quote ? 'Desde ' : ''}COP {formatPesos.format(amount * (annual ? 12 * .9 : 1) * copRate)} aprox.
-        </p>}
-        {annual && !quote && <p className="plan-equivalent">Equivale a US$ {formatMoney.format(amount * .9)} al mes</p>}
-        <p className="plan-audience">{audience}</p>
-        <ul className="plan-features" aria-label={'Incluye ' + name}>
-          {features.map((feature) => <li key={feature}>{feature}</li>)}
-        </ul>
-        <a className="button secondary" href={whatsappLink(
-          'Hola, quisiera información sobre ' + item.name + ', plan ' + name + ', con facturación ' + (annual ? 'anual' : 'mensual') + '.'
-        ) || base + '#contacto'}>Consultar {name}</a>
-      </article>)}</Rail>
+      <div className={'lk-pricing-grid lk-pricing-grid--' + plans.length} key={slug} aria-label={'Planes de ' + item.name}>
+        {plans.map(plan => {
+          const { name, audience, features, quote } = plan;
+          const recommended = isRecommended(plan);
+          const price = planPrice(plan, annual);
+          return <article className={'card plan lk-plan-card' + (recommended ? ' lk-plan-recommended' : '')} key={name}>
+            <div className="lk-plan-heading">
+              <h3>{name}</h3>
+              {recommended && <span className="lk-plan-label">Recomendado</span>}
+            </div>
+            <p className="price">{price.total === null ? 'A cotizar' : (quote ? 'Desde ' : '') + 'US$ ' + formatMoney.format(price.total)}</p>
+            <p className="period">{annual ? (quote ? 'Cotización anual' : 'Por año · pago anual') : 'Por mes'}</p>
+            {copRate && price.total !== null && <p className="plan-equivalent">
+              {quote ? 'Desde ' : ''}COP {formatPesos.format(price.total * copRate)} aprox.
+            </p>}
+            {annual && !quote && <p className="plan-equivalent">Equivale a US$ {formatMoney.format(price.monthly)} al mes</p>}
+            {price.daily !== null && <p className="lk-plan-daily">{quote ? 'Desde ' : 'Equivale a '}US$ {formatMoney.format(price.daily)} al día aprox.</p>}
+            <p className="plan-audience">{audience}</p>
+            <ul className="plan-features" aria-label={'Incluye ' + name}>
+              {features.map(feature => <li key={feature}>{feature}</li>)}
+            </ul>
+            <a className={'button ' + (recommended ? 'primary' : 'secondary')} href={whatsappLink(
+              'Hola, quisiera información sobre ' + item.name + ', plan ' + name + ', con facturación ' + (annual ? 'anual' : 'mensual') + '.'
+            ) || base + '#contacto'}>Consultar {name}</a>
+          </article>;
+        })}
+      </div>
+      <p className="pricing-note lk-pricing-disclaimer">El equivalente diario es orientativo: se calcula con 30 días para el plan mensual o 365 para el anual. No implica cobro diario. El precio y la periodicidad aplicables son los que se muestran arriba.</p>
     </div>
     {!product && <CustomOffer base={base} />}
   </section>;
