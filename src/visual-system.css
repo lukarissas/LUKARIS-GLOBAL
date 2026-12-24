@@ -101,3 +101,9 @@ h3 { font-weight:650; letter-spacing:-.015em; }
 @media(max-width:380px) { .header-row {width:calc(100% - 24px);} .hero-visual {padding-right:7px;} .preview small {font-size:.69rem;} }
 @media(prefers-reduced-motion:reduce) { .button, .hero-frame { transition:none; animation:none; } }
 @media(forced-colors:active) { .header {backdrop-filter:none!important; background:Canvas!important;} .hero-frame{display:none;} }
+/* Keep the disclosure button exclusive to compact navigation. */
+@media(min-width:981px) { .header .mobile-nav-toggle { display:none; } }
+.header .product-menu summary { display:flex; align-items:center; gap:7px; list-style:none; }
+.header .product-menu summary::-webkit-details-marker { display:none; }
+.header .product-menu summary::after { content:""; width:7px; height:7px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; transform:rotate(45deg) translateY(-2px); }
+.header .product-menu[open] summary::after { transform:rotate(225deg); }
