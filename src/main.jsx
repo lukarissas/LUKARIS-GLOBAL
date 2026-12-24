@@ -5,6 +5,7 @@ import { catalog, contact, legal, products, productSlug, useCases } from './cont
 import { planDisplayOrder, isRecommended, planPrice } from './pricing.mjs';
 import '@fontsource-variable/instrument-sans';
 import './styles.css';
+import './visual-system.css';
 import DemoForm from './DemoForm';
 import ServiceImage from './ServiceImage';
 import { CustomOffer, CustomProject, SolutionFinder } from './Solutions';
@@ -239,7 +240,7 @@ function Landing() {
         <p className="intro">Elige las herramientas de Lukaris que necesita tu negocio, desde la agenda de un spa hasta los pedidos por QR de un restaurante.</p>
         <div className="actions"><a className="button primary" href="#selector">Encuentra tu solución</a><a className="button secondary" href={base + 'precios/'}>Ver planes</a></div>
       </div>
-      <ProductPreview />
+      <div className="hero-visual"><div className="hero-frame" aria-hidden="true" /><ProductPreview /></div>
     </section>
     <section className="wrap section" aria-labelledby="use-cases-heading">
       <h2 id="use-cases-heading">¿Qué quieres mejorar primero?</h2>
